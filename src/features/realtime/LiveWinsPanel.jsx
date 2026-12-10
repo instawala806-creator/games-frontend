@@ -14,7 +14,8 @@ function ago(iso, now) {
 }
 
 export function OnlineBadge({ className }) {
-  const { online, connected } = useRealtime()
+  const { online, connected, available } = useRealtime()
+  if (!available) return null
   return (
     <span className={cn('inline-flex items-center gap-1.5 text-xs font-semibold text-white/85', className)} title={connected ? 'Live' : 'Reconnecting…'}>
       <span className={cn('h-2 w-2 rounded-full', connected ? 'bg-neon-lime shadow-[0_0_8px_var(--color-neon-lime)]' : 'bg-white/40')} />
@@ -24,12 +25,14 @@ export function OnlineBadge({ className }) {
 }
 
 export default function LiveWinsPanel({ limit = 8, className }) {
-  const { wins } = useRealtime()
+  const { wins, available } = useRealtime()
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 30_000)
     return () => clearInterval(t)
   }, [])
+  // No live feed on serverless hosting: show nothing rather than an empty promise.
+  if (!available) return null
 
   return (
     <section className={cn('glass rounded-3xl p-5', className)} aria-labelledby="live-wins-title">

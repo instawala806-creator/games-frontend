@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { io } from 'socket.io-client'
 import { RealtimeContext } from './realtimeContext'
 import { useAuth } from '../auth/useAuth'
+import { api } from '../../lib/api'
 
 // Socket server lives with the API. With a relative API URL (dev proxy or a
 // reverse proxy) it is this page's own origin.
@@ -11,34 +12,54 @@ function socketOrigin() {
   return new URL(api).origin
 }
 
+// Serverless hosting (Vercel) has no socket server: /api/health then says
+// realtime: false and we don't try to connect. Asked once per page load.
+let realtimeCheck = null
+const realtimeAvailable = () =>
+  (realtimeCheck ??= api('/health')
+    .then((h) => h?.realtime !== false)
+    .catch(() => {
+      realtimeCheck = null // ask again next time
+      return true
+    }))
+
 export default function RealtimeProvider({ children }) {
   const { user, status, setBalance } = useAuth()
   const [online, setOnline] = useState(null)
   const [wins, setWins] = useState([])
   const [connected, setConnected] = useState(false)
+  const [available, setAvailable] = useState(true)
   const held = useRef(false)
   const pendingBalance = useRef(null)
   const userId = user?.id ?? null
 
   useEffect(() => {
     if (status === 'loading') return
-    // One connection per signed-in identity; reconnects on sign-in / sign-out.
-    const socket = io(socketOrigin(), { path: '/socket.io', withCredentials: true, transports: ['polling', 'websocket'] })
-    socket.on('connect', () => setConnected(true))
-    socket.on('disconnect', () => setConnected(false))
-    socket.on('online', (n) => setOnline(n))
-    socket.on('wins:recent', (list) => setWins(list))
-    socket.on('win', (item) => setWins((w) => [item, ...w.filter((x) => x.id !== item.id)].slice(0, 20)))
-    socket.on('balance', ({ balance }) => {
-      // While a game animates a round, hold balance pushes so the result isn't spoiled.
-      if (held.current) pendingBalance.current = balance
-      else setBalance(balance)
+    let socket = null
+    let cancelled = false
+    realtimeAvailable().then((ok) => {
+      setAvailable(ok)
+      if (!ok || cancelled) return
+      // One connection per signed-in identity; reconnects on sign-in / sign-out.
+      socket = io(socketOrigin(), { path: '/socket.io', withCredentials: true, transports: ['polling', 'websocket'] })
+      socket.on('connect', () => setConnected(true))
+      socket.on('disconnect', () => setConnected(false))
+      socket.on('online', (n) => setOnline(n))
+      socket.on('wins:recent', (list) => setWins(list))
+      socket.on('win', (item) => setWins((w) => [item, ...w.filter((x) => x.id !== item.id)].slice(0, 20)))
+      socket.on('balance', ({ balance }) => {
+        // While a game animates a round, hold balance pushes so the result isn't spoiled.
+        if (held.current) pendingBalance.current = balance
+        else setBalance(balance)
+      })
     })
     return () => {
-      socket.close()
+      cancelled = true
+      socket?.close()
       setConnected(false)
     }
   }, [userId, status, setBalance])
+
 
   const holdBalance = useCallback(
     (hold) => {
@@ -51,6 +72,6 @@ export default function RealtimeProvider({ children }) {
     [setBalance],
   )
 
-  const value = useMemo(() => ({ online, wins, connected, holdBalance }), [online, wins, connected, holdBalance])
+  const value = useMemo(() => ({ online, wins, connected, available, holdBalance }), [online, wins, connected, available, holdBalance])
   return <RealtimeContext.Provider value={value}>{children}</RealtimeContext.Provider>
 }
