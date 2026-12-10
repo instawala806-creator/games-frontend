@@ -13,10 +13,24 @@ import PaytableDialog from './PaytableDialog'
 import AutoplaySheet from './AutoplaySheet'
 import RecentSpins from './RecentSpins'
 import Button from '../../design/ui/Button'
+import RoundResult from '../../design/ui/RoundResult'
+import { roundResult } from '../../design/ui/roundOutcome'
 import { cn } from '../../design/ui/cn'
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const TURBO_KEY = 'ng-turbo'
+
+/** One short line saying what paid, for the result popup. */
+function spinDetail(round) {
+  const best = [...round.lineWins].sort((a, b) => b.payout - a.payout)[0]
+  const parts = []
+  if (best) {
+    parts.push(`${best.count} × ${best.symbol.replace(/[-_]/g, ' ')}`)
+    if (round.lineWins.length > 1) parts.push(`+${round.lineWins.length - 1} more line${round.lineWins.length > 2 ? 's' : ''}`)
+  }
+  if (round.scatter?.payout > 0) parts.push(`${round.scatter.count} × scatter`)
+  return parts.join(' · ')
+}
 
 // Same requestId on every retry, so the server never charges twice.
 async function requestSpin(body) {
@@ -128,11 +142,11 @@ function SpinButton({ mode, onClick, disabled, autoLeft, freeLeft, size = 'lg' }
         'relative grid shrink-0 place-items-center rounded-full text-ink-950 transition',
         big ? 'h-[88px] w-[88px] text-lg' : 'h-[76px] w-[76px] text-base',
         mode === 'auto'
-          ? 'bg-[radial-gradient(circle_at_35%_30%,#ffd1e8,var(--color-neon-pink)_55%,#a1135f)] text-white'
+          ? 'bg-[radial-gradient(circle_at_35%_30%,#ffd1e8,var(--color-ruby)_55%,#a1135f)] text-white'
           : mode === 'free'
-            ? 'bg-[radial-gradient(circle_at_35%_30%,#e8fdff,var(--color-neon-cyan)_55%,#1b6f9e)]'
+            ? 'bg-[radial-gradient(circle_at_35%_30%,#e8fdff,var(--color-teal)_55%,#1b6f9e)]'
             : 'bg-[radial-gradient(circle_at_35%_30%,var(--color-gold-100),var(--color-gold-300)_40%,var(--color-gold-600))]',
-        'shadow-[0_0_0_4px_rgb(255_255_255/0.45),0_0_28px_rgb(255_210_74/0.6)] hover:brightness-110 active:scale-95',
+        'shadow-[0_0_0_4px_rgb(255_255_255/0.45),0_0_28px_rgb(217_184_115/0.6)] hover:brightness-110 active:scale-95',
         'disabled:cursor-not-allowed disabled:opacity-55',
       )}
     >
@@ -161,6 +175,7 @@ export default function SlotGamePage() {
   const [paytableOpen, setPaytableOpen] = useState(false)
   const [autoOpen, setAutoOpen] = useState(false)
   const [engine, setEngine] = useState(null)
+  const [result, setResult] = useState(null) // the popup: what the last spin paid
 
   const hostRef = useRef(null)
   const gridRef = useRef(null)
@@ -263,6 +278,7 @@ export default function SlotGamePage() {
       }
       if (fromAuto && !isFree) setAuto((a) => a && { ...a, remaining: a.remaining - 1 })
 
+      setResult(null)
       setPhase('spinning')
       setMessage(null)
       setLastWin(0)
@@ -300,6 +316,15 @@ export default function SlotGamePage() {
       }
       setBalance(res.balance)
       holdBalance(false)
+      setResult(
+        roundResult({
+          id: round.id,
+          stake: round.isFreeSpin ? 0 : round.stake, // free spins cost nothing, so nothing is lost
+          paid: round.win,
+          detail: round.win > 0 ? spinDetail(round) : round.isFreeSpin ? 'Free spin — nothing staked' : '',
+          label: round.isFreeSpin && !round.win ? 'No win' : undefined,
+        }),
+      )
       setHistory((h) =>
         [{ id: round.id, stake: round.stake, win: round.win, isFreeSpin: round.isFreeSpin, createdAt: round.createdAt }, ...h].slice(0, 10),
       )
@@ -457,10 +482,10 @@ export default function SlotGamePage() {
               >
                 <div
                   role="status"
-                  className="mb-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-0.5 rounded-2xl border border-neon-cyan/60 bg-[linear-gradient(90deg,rgb(62_240_255/0.25),rgb(255_79_180/0.25))] px-4 py-2 text-center"
+                  className="mb-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-0.5 rounded-2xl border border-teal/60 bg-[linear-gradient(90deg,rgb(76_160_158/0.25),rgb(192_74_91/0.25))] px-4 py-2 text-center"
                 >
                   <span className="flex items-center gap-2 font-display font-bold text-white">
-                    <Sparkles size={16} className="text-neon-cyan" /> FREE SPINS · {free.remaining} left
+                    <Sparkles size={16} className="text-teal" /> FREE SPINS · {free.remaining} left
                   </span>
                   <span className="text-xs font-semibold text-white/90 sm:text-sm">
                     Bet {formatCoins(free.bet)} · wins ×{config?.freeSpins.winMultiplier} · won {formatCoins(free.sessionWin)}
@@ -570,6 +595,7 @@ export default function SlotGamePage() {
 
       {config && (
         <>
+          <RoundResult result={result} onDone={() => setResult(null)} fast={turbo || !!auto} />
           <PaytableDialog open={paytableOpen} onClose={() => setPaytableOpen(false)} config={config} bet={shownBet} />
           <AutoplaySheet open={autoOpen} onClose={() => setAutoOpen(false)} onStart={startAuto} bet={bet} />
         </>

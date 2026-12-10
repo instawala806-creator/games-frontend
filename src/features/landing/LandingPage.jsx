@@ -60,7 +60,7 @@ function HeroVisual() {
         transition={{ duration: 0.9, ease, delay: 0.5 }}
         className="absolute bottom-[4%] left-[10%] w-[70%]"
       >
-        <GlassCard className="animate-float p-3 shadow-glow-plum">
+        <GlassCard className="animate-float p-3 shadow-glow-deep">
           <SlotArt className="w-full" />
         </GlassCard>
       </motion.div>
@@ -81,7 +81,7 @@ export default function LandingPage() {
             transition={{ duration: 0.6, ease }}
             className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.24em] text-gold-200"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-neon-pink shadow-[0_0_10px_var(--color-neon-pink)]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-ruby shadow-[0_0_10px_var(--color-ruby)]" />
             Virtual-coin social casino
           </motion.p>
 

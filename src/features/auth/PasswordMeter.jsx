@@ -2,7 +2,7 @@ import { Check, X } from 'lucide-react'
 import { passwordChecks, passwordScore, SCORE_LABELS } from './passwordStrength'
 import { cn } from '../../design/ui/cn'
 
-const COLORS = ['bg-white/15', 'bg-neon-pink', 'bg-neon-pink', 'bg-gold-300', 'bg-neon-lime', 'bg-neon-lime']
+const COLORS = ['bg-white/15', 'bg-ruby', 'bg-ruby', 'bg-gold-300', 'bg-jade', 'bg-jade']
 
 export default function PasswordMeter({ password, username, email }) {
   const score = passwordScore(password, { username, email })
@@ -19,7 +19,7 @@ export default function PasswordMeter({ password, username, email }) {
       </div>
       <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
         {checks.map((c) => (
-          <li key={c.label} className={cn('flex items-center gap-1.5 text-xs', c.ok ? 'text-neon-lime' : 'text-haze')}>
+          <li key={c.label} className={cn('flex items-center gap-1.5 text-xs', c.ok ? 'text-jade' : 'text-haze')}>
             {c.ok ? <Check size={13} /> : <X size={13} />} {c.label}
           </li>
         ))}

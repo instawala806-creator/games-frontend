@@ -1,13 +1,14 @@
 import { cn } from '../../design/ui/cn'
 
-// Casino chip. Colour follows the denomination.
+// Casino chip. Colour follows the denomination, the way a real rack is laid
+// out: ivory, red, green, aubergine, brass, then walnut for the big one.
 const STYLES = [
-  { min: 5000, bg: '#ff8a3d', edge: '#ffd9bd', text: '#2b1696' },
-  { min: 1000, bg: '#e4b246', edge: '#fff3d1', text: '#2b1696' },
-  { min: 500, bg: '#8a4dff', edge: '#e2d1ff', text: '#ffffff' },
-  { min: 100, bg: '#1fbf7a', edge: '#c8ffe6', text: '#ffffff' },
-  { min: 50, bg: '#ff4fb4', edge: '#ffd1ea', text: '#ffffff' },
-  { min: 0, bg: '#2aa9e0', edge: '#d3f3ff', text: '#ffffff' },
+  { min: 5000, bg: '#3a2a1c', edge: '#d9b873', text: '#f7edd6' },
+  { min: 1000, bg: '#c08e3c', edge: '#f7edd6', text: '#2a1a10' },
+  { min: 500, bg: '#5e3b63', edge: '#dccbe2', text: '#ffffff' },
+  { min: 100, bg: '#1e7a4f', edge: '#c6e8d6', text: '#ffffff' },
+  { min: 50, bg: '#b3303e', edge: '#efc9cd', text: '#ffffff' },
+  { min: 0, bg: '#e8e2d2', edge: '#ffffff', text: '#2a1a10' },
 ]
 const chipStyle = (v) => STYLES.find((s) => v >= s.min)
 
@@ -28,7 +29,7 @@ export default function Chip({ value, size = 40, className, selected, style }) {
         fontSize: Math.max(9, size * (shortCoins(value).length > 3 ? 0.27 : 0.32)),
         color: s.text,
         background: `radial-gradient(circle at 50% 50%, ${s.bg} 0 52%, ${s.edge} 52% 58%, ${s.bg} 58% 100%)`,
-        boxShadow: `inset 0 0 0 ${Math.max(2, size * 0.07)}px ${s.edge}, 0 ${size * 0.06}px ${size * 0.15}px rgb(20 8 70 / 0.55)`,
+        boxShadow: `inset 0 0 0 ${Math.max(2, size * 0.07)}px ${s.edge}, 0 ${size * 0.06}px ${size * 0.15}px rgb(4 14 10 / 0.55)`,
         backgroundImage: `repeating-conic-gradient(${s.edge} 0 12deg, ${s.bg} 12deg 45deg), radial-gradient(circle, ${s.bg} 0 60%, transparent 61%)`,
         backgroundBlendMode: 'normal',
         ...style,

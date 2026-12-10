@@ -117,6 +117,17 @@ class SoundFx {
   lose() {
     this.tone(330, 0.18, { type: 'sine', gain: 0.08, slideTo: 247 })
   }
+  // Cards
+  card() {
+    this.noise(0.09, { gain: 0.16, from: 5200, to: 1800, q: 0.9 })
+    this.tone(180, 0.04, { type: 'sine', gain: 0.05, delay: 0.05 })
+  }
+  flip() {
+    this.noise(0.06, { gain: 0.12, from: 2600, to: 4800, q: 1.4 })
+  }
+  blackjack() {
+    ;[523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.2, { type: 'triangle', gain: 0.12, delay: i * 0.07 }))
+  }
   countTick() {
     this.tone(2200, 0.03, { type: 'square', gain: 0.025 })
   }

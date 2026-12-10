@@ -29,19 +29,22 @@ export default function RealtimeProvider({ children }) {
   const [wins, setWins] = useState([])
   const [connected, setConnected] = useState(false)
   const [available, setAvailable] = useState(true)
+  const [socket, setSocket] = useState(null)
   const held = useRef(false)
   const pendingBalance = useRef(null)
   const userId = user?.id ?? null
 
   useEffect(() => {
     if (status === 'loading') return
-    let socket = null
+    let sock = null
     let cancelled = false
     realtimeAvailable().then((ok) => {
       setAvailable(ok)
       if (!ok || cancelled) return
       // One connection per signed-in identity; reconnects on sign-in / sign-out.
-      socket = io(socketOrigin(), { path: '/socket.io', withCredentials: true, transports: ['polling', 'websocket'], reconnectionAttempts: 5 })
+      const socket = io(socketOrigin(), { path: '/socket.io', withCredentials: true, transports: ['polling', 'websocket'], reconnectionAttempts: 5 })
+      sock = socket
+      setSocket(socket)
       socket.on('connect', () => setConnected(true))
       socket.on('disconnect', () => setConnected(false))
       socket.on('online', (n) => setOnline(n))
@@ -55,7 +58,8 @@ export default function RealtimeProvider({ children }) {
     })
     return () => {
       cancelled = true
-      socket?.close()
+      sock?.close()
+      setSocket(null)
       setConnected(false)
     }
   }, [userId, status, setBalance])
@@ -72,6 +76,6 @@ export default function RealtimeProvider({ children }) {
     [setBalance],
   )
 
-  const value = useMemo(() => ({ online, wins, connected, available, holdBalance }), [online, wins, connected, available, holdBalance])
+  const value = useMemo(() => ({ online, wins, connected, available, holdBalance, socket }), [online, wins, connected, available, holdBalance, socket])
   return <RealtimeContext.Provider value={value}>{children}</RealtimeContext.Provider>
 }

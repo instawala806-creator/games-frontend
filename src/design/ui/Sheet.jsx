@@ -22,7 +22,7 @@ export default function Sheet({ open, onClose, title, children, className, wide 
       onClick={(e) => e.target === ref.current && onClose()}
       aria-label={title}
       className={cn(
-        'sheet m-0 mt-auto max-h-[88dvh] w-full max-w-none overflow-y-auto rounded-t-3xl border border-white/15 bg-ink-900/95 p-0 text-white shadow-glow-plum',
+        'sheet m-0 mt-auto max-h-[88dvh] w-full max-w-none overflow-y-auto rounded-t-3xl border border-white/15 bg-ink-900/95 p-0 text-white shadow-glow-deep',
         'backdrop:bg-ink-950/70 backdrop:backdrop-blur-sm',
         'sm:m-auto sm:rounded-3xl',
         wide ? 'sm:w-[min(56rem,94vw)]' : 'sm:w-[min(28rem,94vw)]',

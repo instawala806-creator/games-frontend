@@ -2,8 +2,8 @@ import { cn } from './cn'
 
 const tones = {
   gold: 'border-gold-200 bg-gold-300 text-ink-950 shadow-glow-gold',
-  violet: 'border-white/70 bg-white text-plum-700',
-  pink: 'border-white/40 bg-neon-pink text-white',
+  violet: 'border-white/70 bg-white text-walnut-700',
+  pink: 'border-white/40 bg-ruby text-white',
   muted: 'border-white/25 bg-ink-950/45 text-white',
 }
 

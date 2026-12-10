@@ -66,7 +66,7 @@ export default function Header({ className }) {
       className={cn(
         'sticky top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-300',
         className,
-        scrolled ? 'border-b border-white/10 bg-ink-950/70 backdrop-blur-xl' : 'border-b border-transparent',
+        scrolled ? 'border-b border-gold-300/20 bg-ink-950/95 shadow-[0_10px_30px_-18px_rgb(4_14_10/0.9)] backdrop-blur-xl' : 'border-b border-transparent',
       )}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 pt-[env(safe-area-inset-top)] sm:px-8 md:h-18">

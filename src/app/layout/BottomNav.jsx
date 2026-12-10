@@ -31,7 +31,7 @@ export default function BottomNav() {
               {({ isActive }) => (
                 <>
                   {primary ? (
-                    <span className="-mt-7 grid h-14 w-14 place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,var(--color-gold-100),var(--color-gold-300)_45%,var(--color-gold-600))] text-ink-950 shadow-[0_0_0_4px_var(--color-ink-900),0_0_22px_rgb(255_210_74/0.55)]">
+                    <span className="-mt-7 grid h-14 w-14 place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,var(--color-gold-100),var(--color-gold-300)_45%,var(--color-gold-600))] text-ink-950 shadow-[0_0_0_4px_var(--color-ink-900),0_0_22px_rgb(217_184_115/0.55)]">
                       <Icon size={24} />
                     </span>
                   ) : (

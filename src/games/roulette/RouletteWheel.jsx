@@ -20,7 +20,7 @@ const R = {
   turret: 0.16,
   ball: 0.036,
 }
-const POCKET_FILL = { red: '#e0264f', black: '#1d1450', green: '#0ea86b' }
+const POCKET_FILL = { red: '#b3303e', black: '#1b2b24', green: '#1e7a4f' }
 
 const easeOutCubic = (u) => 1 - Math.pow(1 - u, 3)
 const wrap = (a) => ((a % TAU) + TAU) % TAU
@@ -39,9 +39,9 @@ function paintBowl(size) {
   ctx.translate(r, r)
 
   let g = ctx.createRadialGradient(0, 0, r * 0.7, 0, 0, r)
-  g.addColorStop(0, '#5a1fb0')
-  g.addColorStop(0.75, '#3a1388')
-  g.addColorStop(1, '#22095e')
+  g.addColorStop(0, '#2d1a10')
+  g.addColorStop(0.75, '#1d1109')
+  g.addColorStop(1, '#120a06')
   ctx.fillStyle = g
   ctx.beginPath()
   ctx.arc(0, 0, r * R.rim, 0, TAU)
@@ -49,8 +49,8 @@ function paintBowl(size) {
 
   // Gold rim
   g = ctx.createLinearGradient(-r, -r, r, r)
-  g.addColorStop(0, '#fff3d1')
-  g.addColorStop(0.45, '#e4b246')
+  g.addColorStop(0, '#f7edd6')
+  g.addColorStop(0.45, '#c08e3c')
   g.addColorStop(1, '#8a5e14')
   ctx.strokeStyle = g
   ctx.lineWidth = r * 0.035
@@ -60,9 +60,9 @@ function paintBowl(size) {
 
   // Ball track: glossy groove
   g = ctx.createRadialGradient(0, 0, r * R.ring, 0, 0, r * R.track)
-  g.addColorStop(0, '#2a0f73')
-  g.addColorStop(0.55, '#7a4ae0')
-  g.addColorStop(1, '#3a1890')
+  g.addColorStop(0, '#0f2a20')
+  g.addColorStop(0.55, '#1c7f5d')
+  g.addColorStop(1, '#0f2a20')
   ctx.fillStyle = g
   ctx.beginPath()
   ctx.arc(0, 0, r * R.track, 0, TAU)
@@ -82,7 +82,7 @@ function paintBowl(size) {
     ctx.translate(0, -r * 0.83)
     const dg = ctx.createLinearGradient(0, -r * 0.03, 0, r * 0.03)
     dg.addColorStop(0, '#fff8e1')
-    dg.addColorStop(1, '#c9962e')
+    dg.addColorStop(1, '#c08e3c')
     ctx.fillStyle = dg
     ctx.beginPath()
     ctx.moveTo(0, -r * 0.032)
@@ -136,7 +136,7 @@ function paintRotor(size, fontFamily) {
   })
 
   // Frets (gold separators)
-  ctx.strokeStyle = '#e8c260'
+  ctx.strokeStyle = '#d9b873'
   ctx.lineWidth = r * 0.008
   for (let i = 0; i < 37; i++) {
     const a = i * STEP - STEP / 2 - Math.PI / 2
@@ -154,9 +154,9 @@ function paintRotor(size, fontFamily) {
 
   // Cone
   let g = ctx.createRadialGradient(-r * 0.12, -r * 0.14, r * 0.05, 0, 0, r * R.cone)
-  g.addColorStop(0, '#b98aff')
-  g.addColorStop(0.55, '#6d22d6')
-  g.addColorStop(1, '#3b1496')
+  g.addColorStop(0, '#a3734a')
+  g.addColorStop(0.55, '#533620')
+  g.addColorStop(1, '#143526')
   ctx.fillStyle = g
   ctx.beginPath()
   ctx.arc(0, 0, r * R.cone, 0, TAU)
@@ -175,8 +175,8 @@ function paintRotor(size, fontFamily) {
   }
   // Turret
   g = ctx.createRadialGradient(-r * 0.04, -r * 0.05, r * 0.01, 0, 0, r * R.turret)
-  g.addColorStop(0, '#fff3d1')
-  g.addColorStop(0.5, '#e4b246')
+  g.addColorStop(0, '#f7edd6')
+  g.addColorStop(0.5, '#c08e3c')
   g.addColorStop(1, '#8a5e14')
   ctx.fillStyle = g
   ctx.beginPath()
@@ -316,7 +316,7 @@ const RouletteWheel = forwardRef(function RouletteWheel({ initialNumber = null, 
         ctx.translate(r, r)
         ctx.strokeStyle = `rgba(255,210,74,${0.5 + 0.5 * pulse})`
         ctx.lineWidth = r * 0.03
-        ctx.shadowColor = '#ffd24a'
+        ctx.shadowColor = '#d9b873'
         ctx.shadowBlur = r * 0.08
         ctx.beginPath()
         ctx.arc(0, 0, r * R.ring - ctx.lineWidth / 2, a - STEP / 2, a + STEP / 2)

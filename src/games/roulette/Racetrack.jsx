@@ -16,7 +16,7 @@ const X1 = 825
 const RAD = 128 // radius of the number lane
 const INNER = 92 // radius of the inner area
 const CELL_R = 25
-const FILL = { red: '#e0264f', black: '#1d1450', green: '#0ea86b' }
+const FILL = { red: '#b3303e', black: '#1b2b24', green: '#1e7a4f' }
 
 // Point at distance d along the lane, clockwise from the right-hand end.
 function lanePoint(d) {
@@ -112,13 +112,13 @@ function Racetrack({ onCall, onNeighbours, covered, disabled, neighbours, setNei
             <rect x={X0 - INNER} y={T} width={X1 - X0 + 2 * INNER} height={2 * INNER} rx={INNER} />
           </clipPath>
           <radialGradient id="rt-felt" cx="50%" cy="40%" r="70%">
-            <stop offset="0" stopColor="#1f7a5c" />
-            <stop offset="1" stopColor="#0f4f3d" />
+            <stop offset="0" stopColor="#1c7f5d" />
+            <stop offset="1" stopColor="#0f4a38" />
           </radialGradient>
         </defs>
 
         {/* Lane */}
-        <rect x={X0 - RAD - 34} y={CY - RAD - 34} width={X1 - X0 + 2 * RAD + 68} height={2 * RAD + 68} rx={RAD + 34} fill="url(#rt-felt)" stroke="#e4b246" strokeWidth="4" />
+        <rect x={X0 - RAD - 34} y={CY - RAD - 34} width={X1 - X0 + 2 * RAD + 68} height={2 * RAD + 68} rx={RAD + 34} fill="url(#rt-felt)" stroke="#c08e3c" strokeWidth="4" />
 
         {/* Inner sectors */}
         <g clipPath="url(#rt-inner)">
@@ -128,7 +128,7 @@ function Racetrack({ onCall, onNeighbours, covered, disabled, neighbours, setNei
               <g key={s.id}>
                 <polygon
                   points={s.points.map((p) => p.join(',')).join(' ')}
-                  fill={on ? 'rgb(255 210 74 / 0.35)' : 'rgb(10 40 32 / 0.55)'}
+                  fill={on ? 'rgb(217 184 115 / 0.35)' : 'rgb(10 40 32 / 0.55)'}
                   stroke="#ffffff"
                   strokeOpacity="0.55"
                   strokeWidth="2.5"
@@ -166,15 +166,15 @@ function Racetrack({ onCall, onNeighbours, covered, disabled, neighbours, setNei
                 cy={y}
                 r={CELL_R}
                 fill={FILL[colorOf(n)]}
-                stroke={on ? '#ffd24a' : '#ffffff'}
+                stroke={on ? '#d9b873' : '#ffffff'}
                 strokeWidth={on ? 6 : 2}
                 opacity={hover && !on ? 0.55 : 1}
               />
               <text x={x} y={y + 9} transform={level(x, y)} textAnchor="middle" className="pointer-events-none fill-white text-[25px] font-extrabold">
                 {n}
               </text>
-              {covered.has(n) && <circle cx={x + CELL_R * 0.75} cy={y - CELL_R * 0.75} r="8" fill="#ffd24a" stroke="#2b1696" strokeWidth="2.5" className="pointer-events-none" />}
-              {centre && <circle cx={x} cy={y} r={CELL_R + 9} fill="none" stroke="#ffd24a" strokeWidth="3" strokeDasharray="6 5" className="pointer-events-none" />}
+              {covered.has(n) && <circle cx={x + CELL_R * 0.75} cy={y - CELL_R * 0.75} r="8" fill="#d9b873" stroke="#0f2a20" strokeWidth="2.5" className="pointer-events-none" />}
+              {centre && <circle cx={x} cy={y} r={CELL_R + 9} fill="none" stroke="#d9b873" strokeWidth="3" strokeDasharray="6 5" className="pointer-events-none" />}
             </g>
           )
         })}

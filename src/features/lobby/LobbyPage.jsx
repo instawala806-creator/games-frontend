@@ -42,7 +42,7 @@ export default function LobbyPage() {
       >
         <div>
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-gold-400">The Lobby</p>
-          <h1 className="font-display text-4xl font-semibold text-gold-100 neon-violet sm:text-5xl">
+          <h1 className="font-display text-4xl font-semibold text-gold-100 heading-glow sm:text-5xl">
             Choose your <span className="text-gold-shimmer">table</span>
           </h1>
           <p className="mt-3 max-w-xl text-haze">
@@ -106,7 +106,7 @@ export default function LobbyPage() {
       </div>
 
       {error && (
-        <p role="status" className="mt-4 rounded-xl border border-neon-pink/50 bg-neon-pink/15 px-4 py-3 text-sm text-white">
+        <p role="status" className="mt-4 rounded-xl border border-ruby/50 bg-ruby/15 px-4 py-3 text-sm text-white">
           Live game status is unavailable right now ({error}). Games can't be launched until the server is reachable.
         </p>
       )}

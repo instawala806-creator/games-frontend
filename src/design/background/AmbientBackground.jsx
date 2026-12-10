@@ -1,28 +1,35 @@
-// Fixed, decorative backdrop: a bright royal-indigo -> violet -> electric-blue
-// gradient with neon colour blooms and a light grid. No black.
+// Fixed, decorative backdrop: a dim bottle-green card room lit by one warm
+// brass lamp above. Quiet and even, so the tables and cards carry the colour.
 export default function AmbientBackground() {
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
-      style={{
-        background:
-          'linear-gradient(160deg, #2b1696 0%, #4a1ab0 32%, #7420b4 62%, #2443c4 100%)',
-      }}
+      style={{ background: 'linear-gradient(185deg, #123526 0%, #0a1d16 55%, #071712 100%)' }}
     >
-      <div className="absolute -top-[25%] left-1/2 h-[75vh] w-[110vw] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgb(176_120_255/0.55),transparent)] blur-2xl" />
-      <div className="absolute -right-[10%] top-[8%] h-[55vh] w-[45vw] rounded-full bg-[radial-gradient(closest-side,rgb(62_240_255/0.30),transparent)] blur-2xl" />
-      <div className="absolute -right-[5%] top-[45%] h-[55vh] w-[45vw] rounded-full bg-[radial-gradient(closest-side,rgb(244_205_114/0.28),transparent)] blur-2xl" />
-      <div className="absolute -left-[15%] bottom-[-15%] h-[70vh] w-[60vw] rounded-full bg-[radial-gradient(closest-side,rgb(255_79_180/0.35),transparent)] blur-2xl" />
+      {/* Lamplight spilling down the back wall */}
       <div
-        className="absolute inset-0 opacity-[0.12]"
+        className="absolute inset-x-0 top-0 h-[70vh]"
+        style={{ background: 'radial-gradient(ellipse 70% 100% at 50% -10%, rgb(192 142 60 / 0.3), rgb(21 55 42 / 0.35) 45%, transparent 72%)' }}
+      />
+      {/* The room falls away at the edges */}
+      <div
+        className="absolute inset-0"
+        style={{ background: 'radial-gradient(ellipse 85% 70% at 50% 35%, transparent 40%, rgb(4 14 10 / 0.75) 100%)' }}
+      />
+      {/* Faint woven felt, so the dark isn't flat */}
+      <div
+        className="absolute inset-0 opacity-[0.05] mix-blend-overlay"
         style={{
           backgroundImage:
-            'linear-gradient(rgb(255 255 255 / 0.7) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.7) 1px, transparent 1px)',
-          backgroundSize: '64px 64px',
-          maskImage: 'radial-gradient(ellipse at 50% 0%, black 10%, transparent 70%)',
-          WebkitMaskImage: 'radial-gradient(ellipse at 50% 0%, black 10%, transparent 70%)',
+            'repeating-linear-gradient(45deg, rgb(255 255 255 / 0.5) 0 1px, transparent 1px 4px), repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.4) 0 1px, transparent 1px 4px)',
+          backgroundSize: '6px 6px',
         }}
+      />
+      {/* Warm pool of light on the floor, under the tables */}
+      <div
+        className="absolute inset-x-0 bottom-0 h-[45vh]"
+        style={{ background: 'radial-gradient(ellipse 60% 100% at 50% 130%, rgb(122 75 42 / 0.4), transparent 70%)' }}
       />
     </div>
   )

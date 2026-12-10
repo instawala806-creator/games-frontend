@@ -41,8 +41,8 @@ export const GAMES = [
     art: 'blackjack',
     accent: 'gold',
     tagline: 'Beat the dealer without going bust.',
-    description: 'Classic blackjack: hit, stand and double down against the house.',
-    tags: ['Hit · Stand · Double', 'Dealer stands on 17'],
-    status: 'coming-soon',
+    description: 'Six-deck blackjack with split, double and insurance, plus Perfect Pairs and 21+3 side bets.',
+    tags: ['Blackjack pays 3:2', 'Dealer stands on 17', 'Side bets'],
+    status: 'available',
   },
 ]

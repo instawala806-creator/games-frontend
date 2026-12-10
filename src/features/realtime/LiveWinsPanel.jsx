@@ -18,7 +18,7 @@ export function OnlineBadge({ className }) {
   if (!available) return null
   return (
     <span className={cn('inline-flex items-center gap-1.5 text-xs font-semibold text-white/85', className)} title={connected ? 'Live' : 'Reconnecting…'}>
-      <span className={cn('h-2 w-2 rounded-full', connected ? 'bg-neon-lime shadow-[0_0_8px_var(--color-neon-lime)]' : 'bg-white/40')} />
+      <span className={cn('h-2 w-2 rounded-full', connected ? 'bg-jade shadow-[0_0_8px_var(--color-jade)]' : 'bg-white/40')} />
       {connected && online != null ? `${formatCoins(online)} online` : 'Connecting…'}
     </span>
   )
@@ -38,7 +38,7 @@ export default function LiveWinsPanel({ limit = 8, className }) {
     <section className={cn('glass rounded-3xl p-5', className)} aria-labelledby="live-wins-title">
       <div className="flex items-center justify-between gap-3">
         <h2 id="live-wins-title" className="flex items-center gap-2 font-display text-lg font-semibold text-gold-100">
-          <Radio size={18} className="text-neon-pink" /> Live wins
+          <Radio size={18} className="text-ruby" /> Live wins
         </h2>
         <OnlineBadge />
       </div>
@@ -64,7 +64,7 @@ export default function LiveWinsPanel({ limit = 8, className }) {
                 </div>
                 <div className="text-right">
                   <p className="font-display text-sm font-bold tabular-nums text-gold-200">+{formatCoins(w.win)}</p>
-                  <p className="text-xs font-semibold text-neon-cyan">{w.multiplier}×</p>
+                  <p className="text-xs font-semibold text-teal">{w.multiplier}×</p>
                 </div>
               </motion.li>
             ))}

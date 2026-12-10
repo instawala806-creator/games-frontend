@@ -13,6 +13,8 @@ import RouletteRules from './RouletteRules'
 import Chip from './Chip'
 import { BETS, colorOf } from './rules'
 import { describeBet, TYPE_LABEL } from './boardLayout'
+import RoundResult from '../../design/ui/RoundResult'
+import { roundResult } from '../../design/ui/roundOutcome'
 import Racetrack from './Racetrack'
 import { CALL_BETS, expandCall, expandNeighbours } from './callBets'
 import { sfx } from '../slot/sound'
@@ -21,6 +23,15 @@ import { cn } from '../../design/ui/cn'
 
 const TURBO_KEY = 'ng-rl-turbo'
 const CHIP_KEY = 'ng-rl-chip'
+/** "17 red · Straight up 17 and 2 more" — what paid, in one line. */
+function winningBets(round) {
+  const won = round.bets.filter((b) => b.win > 0).sort((a, b) => b.win - a.win)
+  if (!won.length) return `${round.number} ${round.color}`
+  const first = describeBet(won[0].key).split(' · ')[0]
+  const rest = won.length > 1 ? ` +${won.length - 1} more` : ''
+  return `${round.number} ${round.color} · ${first}${rest}`
+}
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 // Phones get the vertical table and a full-screen wheel while it spins.
@@ -91,7 +102,7 @@ function SpinButton({ onClick, disabled, busy, small }) {
         'grid shrink-0 place-items-center rounded-full text-ink-950 transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-55',
         small ? 'h-[72px] w-[72px] text-base' : 'h-[84px] w-[84px] text-lg',
         'bg-[radial-gradient(circle_at_35%_30%,var(--color-gold-100),var(--color-gold-300)_40%,var(--color-gold-600))]',
-        'shadow-[0_0_0_4px_rgb(255_255_255/0.45),0_0_28px_rgb(255_210_74/0.6)] hover:brightness-110',
+        'shadow-[0_0_0_4px_rgb(255_255_255/0.45),0_0_28px_rgb(217_184_115/0.6)] hover:brightness-110',
       )}
     >
       {busy ? <LoaderCircle size={26} className="animate-spin" /> : <span className="font-display font-black tracking-wider">SPIN</span>}
@@ -133,6 +144,7 @@ export default function RouletteGamePage() {
   const [chipIndex, setChipIndex] = useState(() => Number(localStorage.getItem(CHIP_KEY) ?? 0))
   const [phase, setPhaseState] = useState('betting') // betting | spinning | result
   const [result, setResult] = useState(null) // { number, color, win, stake, bets }
+  const [popup, setPopup] = useState(null) // the win/loss card over the table
   const [message, setMessage] = useState(null)
   const [turbo, setTurbo] = useState(() => localStorage.getItem(TURBO_KEY) === '1')
   const [muted, setMuted] = useState(sfx.muted)
@@ -313,6 +325,7 @@ export default function RouletteGamePage() {
     betsRef.current = placed
     setBets(placed)
     setResult(null)
+    setPopup(null)
     setPhase('spinning')
     setOverlay(isPhone)
     holdBalance(true)
@@ -336,6 +349,14 @@ export default function RouletteGamePage() {
     const { round } = res
     await wheelRef.current.spinTo(round.number, { duration: turbo ? 2800 : 6500 })
     setResult({ number: round.number, color: round.color, win: round.win, stake: round.stake, bets: round.bets })
+    setPopup(
+      roundResult({
+        id: round.id ?? `${Date.now()}`,
+        stake: round.stake,
+        paid: round.win,
+        detail: round.win > 0 ? winningBets(round) : `${round.number} ${round.color}`,
+      }),
+    )
     setRecent((r) => [round.number, ...r].slice(0, 100))
     setBalance(res.balance)
     holdBalance(false)
@@ -477,7 +498,7 @@ export default function RouletteGamePage() {
                 )}
               >
                 <div className={cn(overlay ? 'w-[min(88vw,420px)]' : 'w-full')}>
-                  <RouletteWheel ref={wheelRef} initialNumber={recent[0] ?? null} className="drop-shadow-[0_14px_30px_rgb(20_8_70/0.6)]" />
+                  <RouletteWheel ref={wheelRef} initialNumber={recent[0] ?? null} className="drop-shadow-[0_14px_30px_rgb(4_14_10/0.6)]" />
                 </div>
                 {overlay && (
                   <div className="min-h-16">
@@ -620,6 +641,7 @@ export default function RouletteGamePage() {
         </div>
       </div>
 
+      <RoundResult result={popup} onDone={() => setPopup(null)} fast={turbo} />
       <RouletteRules open={rulesOpen} onClose={() => setRulesOpen(false)} config={config} />
     </section>
   )

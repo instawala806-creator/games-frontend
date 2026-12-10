@@ -48,7 +48,7 @@ export default function PaytableDialog({ open, onClose, config, bet }) {
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
       aria-labelledby="paytable-title"
-      className="m-auto max-h-[90dvh] w-[min(56rem,94vw)] overflow-y-auto rounded-3xl border border-white/20 bg-ink-900/95 p-0 text-white shadow-glow-plum backdrop:bg-ink-950/70 backdrop:backdrop-blur-sm"
+      className="m-auto max-h-[90dvh] w-[min(56rem,94vw)] overflow-y-auto rounded-3xl border border-white/20 bg-ink-900/95 p-0 text-white shadow-glow-deep backdrop:bg-ink-950/70 backdrop:backdrop-blur-sm"
     >
       <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-ink-900/95 px-6 py-4">
         <h2 id="paytable-title" className="font-display text-2xl font-semibold text-gold-100">
@@ -89,14 +89,14 @@ export default function PaytableDialog({ open, onClose, config, bet }) {
         </section>
 
         <section className="grid gap-3 sm:grid-cols-2">
-          <div className="flex gap-4 rounded-2xl border border-neon-pink/40 bg-neon-pink/10 p-4">
+          <div className="flex gap-4 rounded-2xl border border-ruby/40 bg-ruby/10 p-4">
             <img src={images[config.wild]} alt="Wild" className="h-16 w-16 shrink-0 rounded-xl bg-white/90 p-1" />
             <p className="text-sm text-haze">
               <strong className="block font-display text-base text-white">Wild</strong>
               Substitutes for every symbol except the Diamond. Can't appear on reel 1.
             </p>
           </div>
-          <div className="flex gap-4 rounded-2xl border border-neon-cyan/40 bg-neon-cyan/10 p-4">
+          <div className="flex gap-4 rounded-2xl border border-teal/40 bg-teal/10 p-4">
             <img src={images[config.scatter.symbol]} alt="Diamond" className="h-16 w-16 shrink-0 rounded-xl bg-white/90 p-1" />
             <p className="text-sm text-haze">
               <strong className="block font-display text-base text-white">Diamond scatter</strong>

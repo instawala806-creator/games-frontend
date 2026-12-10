@@ -110,7 +110,7 @@ export default function AuthPage({ mode }) {
           </div>
 
           {isLogin && notice && (
-            <p role="status" className="mt-4 rounded-xl border border-neon-cyan/50 bg-neon-cyan/10 px-3 py-2 text-sm font-medium text-white">
+            <p role="status" className="mt-4 rounded-xl border border-teal/50 bg-teal/10 px-3 py-2 text-sm font-medium text-white">
               {notice}
             </p>
           )}
@@ -210,7 +210,7 @@ export default function AuthPage({ mode }) {
             )}
 
             {formError && (
-              <p role="alert" className="rounded-xl border border-neon-pink/60 bg-neon-pink/15 px-4 py-3 text-sm font-medium text-white">
+              <p role="alert" className="rounded-xl border border-ruby/60 bg-ruby/15 px-4 py-3 text-sm font-medium text-white">
                 {formError}
               </p>
             )}
@@ -222,7 +222,7 @@ export default function AuthPage({ mode }) {
           </form>
 
           <p className="mt-5 flex items-center justify-center gap-1.5 text-xs text-haze">
-            <ShieldCheck size={14} className="text-neon-lime" /> Encrypted password · auto-lock after 5 failed attempts
+            <ShieldCheck size={14} className="text-jade" /> Encrypted password · auto-lock after 5 failed attempts
           </p>
         </GlassCard>
         <p className="mt-5 text-center text-xs text-haze/80">{SITE.disclaimer}</p>

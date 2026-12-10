@@ -10,7 +10,7 @@ const pct = (v, total) => `${(v / total) * 100}%`
 function Diamond({ color }) {
   return (
     <svg viewBox="0 0 40 24" className="h-[58%] max-h-7 w-auto" aria-hidden="true">
-      <path d="M20 1 39 12 20 23 1 12Z" fill={color === 'red' ? '#e0264f' : '#1d1450'} stroke="#fff" strokeWidth="2" />
+      <path d="M20 1 39 12 20 23 1 12Z" fill={color === 'red' ? '#b3303e' : '#1b2b24'} stroke="#fff" strokeWidth="2" />
     </svg>
   )
 }
@@ -50,7 +50,7 @@ function RouletteBoard({ bets, onBet, onClear, onHover, vertical, disabled, resu
       role="group"
       aria-label="Betting table"
     >
-      <div className="absolute inset-0 overflow-hidden rounded-2xl border-2 border-gold-300/70 bg-[radial-gradient(ellipse_at_50%_40%,#1f7a5c,#0f4f3d)] shadow-card" />
+      <div className="absolute inset-0 overflow-hidden rounded-2xl border-[3px] border-[#6b4124] bg-[radial-gradient(ellipse_at_50%_40%,#1c7f5d,#0f4a38)] shadow-[inset_0_0_0_1.5px_rgb(217_184_115/0.45),inset_0_0_60px_rgb(4_14_10/0.4),0_20px_48px_-20px_rgb(4_14_10/0.9)]" />
 
       {/* Table areas */}
       {AREAS.map((a) => {
@@ -84,7 +84,7 @@ function RouletteBoard({ bets, onBet, onClear, onHover, vertical, disabled, resu
                   vertical ? 'h-[62%] w-auto aspect-square text-sm' : 'aspect-square w-[72%] text-[clamp(0.7rem,1.35vw,1.05rem)]',
                   a.kind === 'zero' && (vertical ? 'h-[62%]' : 'w-[72%]'),
                 )}
-                style={{ background: colorOf(n) === 'red' ? '#e0264f' : colorOf(n) === 'black' ? '#1d1450' : '#0ea86b' }}
+                style={{ background: colorOf(n) === 'red' ? '#b3303e' : colorOf(n) === 'black' ? '#1b2b24' : '#1e7a4f' }}
               >
                 {a.label}
               </span>
@@ -100,7 +100,7 @@ function RouletteBoard({ bets, onBet, onClear, onHover, vertical, disabled, resu
             {hit && (
               <motion.span
                 layoutId="win-ring"
-                className="pointer-events-none absolute inset-0.5 rounded-lg ring-4 ring-gold-300 shadow-[0_0_24px_rgb(255_210_74/0.9)]"
+                className="pointer-events-none absolute inset-0.5 rounded-lg ring-4 ring-gold-300 shadow-[0_0_24px_rgb(217_184_115/0.9)]"
                 initial={{ opacity: 0, scale: 1.4 }}
                 animate={{ opacity: 1, scale: 1 }}
               />

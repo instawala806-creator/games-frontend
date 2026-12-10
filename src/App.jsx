@@ -9,6 +9,8 @@ const LobbyPage = lazy(() => import('./features/lobby/LobbyPage'))
 const AuthPage = lazy(() => import('./features/auth/AuthPage'))
 const SlotGamePage = lazy(() => import('./games/slot/SlotGamePage'))
 const RouletteGamePage = lazy(() => import('./games/roulette/RouletteGamePage'))
+const BlackjackGamePage = lazy(() => import('./games/blackjack/BlackjackGamePage'))
+const LiveTablePage = lazy(() => import('./games/blackjack/LiveTablePage'))
 const AccountPage = lazy(() => import('./features/account/AccountPage'))
 const NotFoundPage = lazy(() => import('./features/system/NotFoundPage'))
 
@@ -33,6 +35,22 @@ export default function App() {
           element={
             <RequireAuth>
               <RouletteGamePage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="play/blackjack"
+          element={
+            <RequireAuth>
+              <LiveTablePage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="play/blackjack/solo"
+          element={
+            <RequireAuth>
+              <BlackjackGamePage />
             </RequireAuth>
           }
         />

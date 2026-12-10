@@ -2,11 +2,12 @@
 const BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '')
 
 export class ApiError extends Error {
-  constructor(status, code, message, fields) {
+  constructor(status, code, message, fields, details) {
     super(message)
     this.status = status
     this.code = code
     this.fields = fields
+    this.details = details
   }
 }
 
@@ -39,7 +40,7 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
     if ((res.status === 401 || e?.code === 'ACCOUNT_SUSPENDED') && !path.startsWith('/auth/')) {
       window.dispatchEvent(new CustomEvent('ng:session-ended', { detail: e?.message }))
     }
-    throw new ApiError(res.status, e?.code ?? `HTTP_${res.status}`, e?.message ?? 'Something went wrong.', e?.fields)
+    throw new ApiError(res.status, e?.code ?? `HTTP_${res.status}`, e?.message ?? 'Something went wrong.', e?.fields, e?.details)
   }
   return data
 }

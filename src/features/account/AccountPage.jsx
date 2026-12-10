@@ -17,6 +17,7 @@ const TYPE = {
   signup_bonus: { label: 'Welcome coins', icon: Gift },
   bet: { label: 'Bet', icon: ArrowUpRight },
   win: { label: 'Win', icon: ArrowDownLeft },
+  refund: { label: 'Refund', icon: ArrowDownLeft },
   admin_adjust: { label: 'Adjustment', icon: Coins },
 }
 const GAME_NAMES = { slot: 'Starlit Sevens', roulette: 'Roulette', blackjack: 'Blackjack' }
@@ -39,7 +40,7 @@ function WalletTab() {
   }, [page])
 
   const pages = data ? Math.max(1, Math.ceil(data.total / data.limit)) : 1
-  if (error) return <p className="rounded-xl bg-neon-pink/15 p-4 text-sm text-white">{error}</p>
+  if (error) return <p className="rounded-xl bg-ruby/15 p-4 text-sm text-white">{error}</p>
   return (
     <div>
       {loading && !data ? (
@@ -59,7 +60,7 @@ function WalletTab() {
                 <span
                   className={cn(
                     'grid h-10 w-10 shrink-0 place-items-center rounded-xl',
-                    positive ? 'bg-neon-lime/15 text-neon-lime' : 'bg-white/10 text-white/80',
+                    positive ? 'bg-jade/15 text-jade' : 'bg-white/10 text-white/80',
                   )}
                 >
                   <Icon size={18} />
@@ -72,7 +73,7 @@ function WalletTab() {
                   <p className="text-xs text-haze">{dateTime(t.createdAt)}</p>
                 </div>
                 <div className="text-right">
-                  <p className={cn('text-sm font-bold tabular-nums', positive ? 'text-neon-lime' : 'text-white')}>
+                  <p className={cn('text-sm font-bold tabular-nums', positive ? 'text-jade' : 'text-white')}>
                     {positive ? '+' : ''}
                     {formatCoins(t.amount)}
                   </p>
@@ -170,7 +171,7 @@ function SecurityTab() {
           <PasswordMeter password={values.newPassword} username={user.username} email={user.email} />
         </TextField>
         {msg && (
-          <p role="status" className={cn('rounded-xl px-4 py-3 text-sm font-medium text-white', msg.ok ? 'bg-neon-lime/15' : 'bg-neon-pink/15')}>
+          <p role="status" className={cn('rounded-xl px-4 py-3 text-sm font-medium text-white', msg.ok ? 'bg-jade/15' : 'bg-ruby/15')}>
             {msg.text}
           </p>
         )}
@@ -181,7 +182,7 @@ function SecurityTab() {
 
       <div className="rounded-2xl border border-white/15 bg-white/5 p-4">
         <h3 className="flex items-center gap-2 font-semibold text-white">
-          <MonitorSmartphone size={18} className="text-neon-cyan" /> Signed-in devices
+          <MonitorSmartphone size={18} className="text-teal" /> Signed-in devices
         </h3>
         <p className="mt-1 text-sm text-haze">Lost a phone or used a shared computer? Sign out of every device, including this one.</p>
         <Button variant="glass" size="sm" className="mt-3" onClick={signOutEverywhere} disabled={busyAll}>
@@ -205,7 +206,7 @@ export default function AccountPage() {
     <section className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="glass gold-frame rounded-3xl p-5 sm:p-7">
         <div className="flex items-center gap-4">
-          <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(150deg,var(--color-neon-pink),var(--color-plum-500))] font-display text-2xl font-bold text-white shadow-glow-plum">
+          <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(150deg,var(--color-ruby),var(--color-walnut-500))] font-display text-2xl font-bold text-white shadow-glow-deep">
             {user.username.slice(0, 1).toUpperCase()}
           </span>
           <div className="min-w-0">
@@ -214,7 +215,7 @@ export default function AccountPage() {
             <p className="mt-0.5 text-xs text-haze">Member since {new Date(user.createdAt).toLocaleDateString([], { dateStyle: 'medium' })}</p>
           </div>
         </div>
-        <div className="mt-5 flex items-end justify-between gap-4 rounded-2xl bg-[linear-gradient(120deg,rgb(255_210_74/0.22),rgb(255_79_180/0.18))] p-4">
+        <div className="mt-5 flex items-end justify-between gap-4 rounded-2xl bg-[linear-gradient(120deg,rgb(217_184_115/0.22),rgb(192_74_91/0.18))] p-4">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-100">Coin balance</p>
             <p className="mt-1 flex items-center gap-2 font-display text-3xl font-bold tabular-nums text-white">

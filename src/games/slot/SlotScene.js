@@ -27,7 +27,8 @@ const TIMING = {
   quick: { minSpin: 0, stagger: 0, anticipation: 0, stopMs: 200, countSmall: 250, countBigBase: 500, holdSmall: 300, holdBig: 700 },
 }
 
-export const LINE_COLORS = [0xff4fb4, 0x3ef0ff, 0xffd24a, 0x8dff6a, 0xff8a3d, 0xc58bff, 0xff5a6e, 0x4f8bff, 0xfff1b8, 0x2fffc4]
+// Ten payline colours: distinct enough to tell apart, warm enough for the room.
+export const LINE_COLORS = [0xd9b873, 0xc04a5b, 0x52b07e, 0x4ca09e, 0xe0a458, 0xcba47b, 0xf0e2c0, 0x9bb86a, 0xd4794f, 0x7fa8c9]
 const css = (n) => `#${n.toString(16).padStart(6, '0')}`
 
 const reelX = (i) => SIDE + i * (CELL + GAP)
@@ -187,9 +188,9 @@ export class SlotScene extends Phaser.Scene {
 
     // Dark panel behind big-win text so it never reads as a reel symbol.
     this.bigPanel = this.add.graphics().setDepth(19).setVisible(false)
-    this.bigPanel.fillStyle(0x2b1696, 0.88)
+    this.bigPanel.fillStyle(0x0f2a20, 0.88)
     this.bigPanel.fillRoundedRect(WIDTH / 2 - 520, TOP + (ROWS * CELL) / 2 - 190, 1040, 380, 44)
-    this.bigPanel.lineStyle(8, 0xffd24a, 1)
+    this.bigPanel.lineStyle(8, 0xd9b873, 1)
     this.bigPanel.strokeRoundedRect(WIDTH / 2 - 520, TOP + (ROWS * CELL) / 2 - 190, 1040, 380, 44)
 
     this.bigText = this.add
@@ -197,8 +198,8 @@ export class SlotScene extends Phaser.Scene {
         fontFamily: DISPLAY_FONT_FAMILY,
         fontStyle: '900',
         fontSize: '130px',
-        color: '#fff3d1',
-        stroke: '#3b1496',
+        color: '#f7edd6',
+        stroke: '#143526',
         strokeThickness: 16,
         align: 'center',
       })
@@ -261,18 +262,18 @@ export class SlotScene extends Phaser.Scene {
     add('coin', paintCoin(64))
     add('spark', paintSpark(48))
 
-    // Reel background (white-silver cylinder)
+    // Reel background (warm ivory cylinder)
     const bg = document.createElement('canvas')
     bg.width = CELL
     bg.height = ROWS * CELL
     let ctx = bg.getContext('2d')
     let g = ctx.createLinearGradient(0, 0, CELL, 0)
-    g.addColorStop(0, '#d9d0ff')
-    g.addColorStop(0.5, '#ffffff')
-    g.addColorStop(1, '#d9d0ff')
+    g.addColorStop(0, '#d8cfb4')
+    g.addColorStop(0.5, '#fbf7ec')
+    g.addColorStop(1, '#d8cfb4')
     ctx.fillStyle = g
     ctx.fillRect(0, 0, CELL, ROWS * CELL)
-    ctx.fillStyle = 'rgba(122, 63, 240, 0.08)'
+    ctx.fillStyle = 'rgba(42, 26, 16, 0.1)'
     for (let r = 1; r < ROWS; r++) ctx.fillRect(10, r * CELL - 1, CELL - 20, 2)
     add('reel-bg', bg)
 
@@ -282,10 +283,10 @@ export class SlotScene extends Phaser.Scene {
     sh.height = ROWS * CELL
     ctx = sh.getContext('2d')
     g = ctx.createLinearGradient(0, 0, 0, ROWS * CELL)
-    g.addColorStop(0, 'rgba(59, 20, 150, 0.45)')
-    g.addColorStop(0.14, 'rgba(59, 20, 150, 0)')
-    g.addColorStop(0.86, 'rgba(59, 20, 150, 0)')
-    g.addColorStop(1, 'rgba(59, 20, 150, 0.45)')
+    g.addColorStop(0, 'rgba(26, 16, 9, 0.5)')
+    g.addColorStop(0.14, 'rgba(26, 16, 9, 0)')
+    g.addColorStop(0.86, 'rgba(26, 16, 9, 0)')
+    g.addColorStop(1, 'rgba(26, 16, 9, 0.5)')
     ctx.fillStyle = g
     ctx.fillRect(0, 0, CELL, ROWS * CELL)
     add('reel-shade', sh)
@@ -296,9 +297,9 @@ export class SlotScene extends Phaser.Scene {
     fr.height = HEIGHT
     ctx = fr.getContext('2d')
     g = ctx.createLinearGradient(0, 0, 0, HEIGHT)
-    g.addColorStop(0, '#6a24d8')
-    g.addColorStop(0.5, '#3f18a8')
-    g.addColorStop(1, '#7a1fb8')
+    g.addColorStop(0, '#6b4126')
+    g.addColorStop(0.5, '#3a2416')
+    g.addColorStop(1, '#5c3620')
     ctx.fillStyle = g
     ctx.beginPath()
     ctx.roundRect(0, 0, WIDTH, HEIGHT, 44)
@@ -311,8 +312,8 @@ export class SlotScene extends Phaser.Scene {
     }
     ctx.globalCompositeOperation = 'source-over'
     const gold = ctx.createLinearGradient(0, 0, 0, HEIGHT)
-    gold.addColorStop(0, '#fff3d1')
-    gold.addColorStop(0.45, '#e4b246')
+    gold.addColorStop(0, '#f7edd6')
+    gold.addColorStop(0.45, '#c08e3c')
     gold.addColorStop(1, '#8a5e14')
     ctx.strokeStyle = gold
     ctx.lineWidth = 6
@@ -327,7 +328,7 @@ export class SlotScene extends Phaser.Scene {
     ctx.stroke()
     // gloss on the top band
     const gloss = ctx.createLinearGradient(0, 0, 0, TOP)
-    gloss.addColorStop(0, 'rgba(255,255,255,0.22)')
+    gloss.addColorStop(0, 'rgba(247,237,214,0.18)')
     gloss.addColorStop(1, 'rgba(255,255,255,0)')
     ctx.fillStyle = gloss
     ctx.beginPath()
@@ -347,7 +348,7 @@ export class SlotScene extends Phaser.Scene {
     const n = 26
     this.lights = Array.from({ length: n }, (_, i) => {
       const x = SIDE + 20 + (i * (WIDTH - 2 * SIDE - 40)) / (n - 1)
-      return this.add.circle(x, TOP / 2, 9, i % 2 ? 0xff4fb4 : 0xffd24a).setDepth(6)
+      return this.add.circle(x, TOP / 2, 9, i % 2 ? 0xc04a5b : 0xd9b873).setDepth(6)
     })
     this.lightStep = 0
     this.lightTimer = this.time.addEvent({
@@ -375,7 +376,7 @@ export class SlotScene extends Phaser.Scene {
           const x = side === 'left' ? SIDE / 2 : WIDTH - SIDE / 2
           const circle = this.add.circle(x, y, 25, LINE_COLORS[idx % LINE_COLORS.length]).setDepth(7).setStrokeStyle(4, 0xffffff, 0.9)
           const label = this.add
-            .text(x, y, String(idx + 1), { fontFamily: '"Manrope Variable", sans-serif', fontStyle: '800', fontSize: '26px', color: '#2b1696' })
+            .text(x, y, String(idx + 1), { fontFamily: '"Manrope Variable", sans-serif', fontStyle: '800', fontSize: '26px', color: '#0f2a20' })
             .setOrigin(0.5)
             .setDepth(8)
           this.markers.push({ line: idx, circle, label })
@@ -488,7 +489,7 @@ export class SlotScene extends Phaser.Scene {
     const total = mini + this.infoText.width
     const left = WIDTH / 2 - total / 2
     const cy = HEIGHT - BOTTOM / 2
-    this.infoBg.fillStyle(0x1f1170, 0.9)
+    this.infoBg.fillStyle(0x0a1d16, 0.9)
     this.infoBg.fillRoundedRect(left - 26, cy - 30, total + 52, 60, 30)
     this.infoBg.lineStyle(3, Phaser.Display.Color.HexStringToColor(color).color, 0.9)
     this.infoBg.strokeRoundedRect(left - 26, cy - 30, total + 52, 60, 30)
@@ -525,7 +526,7 @@ export class SlotScene extends Phaser.Scene {
   // Every item that paid: lines first, then the scatter.
   winItems(round) {
     const items = round.lineWins.map((w) => ({ kind: 'line', w, cells: w.positions, color: LINE_COLORS[w.line % LINE_COLORS.length] }))
-    if (round.scatter?.positions?.length) items.push({ kind: 'scatter', w: round.scatter, cells: round.scatter.positions, color: 0x3ef0ff })
+    if (round.scatter?.positions?.length) items.push({ kind: 'scatter', w: round.scatter, cells: round.scatter.positions, color: 0x4ca09e })
     return items
   }
 
@@ -567,9 +568,9 @@ export class SlotScene extends Phaser.Scene {
           to: round.win,
           duration: T.countSmall,
           ease: 'Quad.easeOut',
-          onUpdate: (tw) => this.setInfo(`WIN  ${Math.round(tw.getValue()).toLocaleString('en-US')}`, '#ffd24a'),
+          onUpdate: (tw) => this.setInfo(`WIN  ${Math.round(tw.getValue()).toLocaleString('en-US')}`, '#d9b873'),
           onComplete: () => {
-            this.setInfo(`WIN  ${round.win.toLocaleString('en-US')}`, '#ffd24a')
+            this.setInfo(`WIN  ${round.win.toLocaleString('en-US')}`, '#d9b873')
             this.time.delayedCall(T.holdSmall, finish)
           },
         })
@@ -597,7 +598,7 @@ export class SlotScene extends Phaser.Scene {
         },
         onComplete: () => {
           this.bigText.setText(`${label}\n${round.win.toLocaleString('en-US')}`)
-          this.setInfo(`TOTAL WIN  ${round.win.toLocaleString('en-US')}`, '#ffd24a')
+          this.setInfo(`TOTAL WIN  ${round.win.toLocaleString('en-US')}`, '#d9b873')
           this.tweens.add({
             targets: [this.bigText, this.bigPanel],
             alpha: 0,
@@ -630,7 +631,7 @@ export class SlotScene extends Phaser.Scene {
         this.drawLine(line, count)
         this.setInfo(`LINE ${line + 1}  ·  ${count} × ${symbol.toUpperCase()}  ·  ${payout.toLocaleString('en-US')}`, css(item.color), line)
       } else {
-        this.setInfo(`${item.w.count} × DIAMOND SCATTER  ·  ${item.w.payout.toLocaleString('en-US')}`, '#3ef0ff')
+        this.setInfo(`${item.w.count} × DIAMOND SCATTER  ·  ${item.w.payout.toLocaleString('en-US')}`, '#4ca09e')
       }
       i++
     }
@@ -643,17 +644,17 @@ export class SlotScene extends Phaser.Scene {
       const cx = WIDTH / 2
       const cy = TOP + (ROWS * CELL) / 2
       const panel = this.add.graphics().setDepth(30)
-      panel.fillStyle(0x3b1496, 0.92)
+      panel.fillStyle(0x143526, 0.92)
       panel.fillRoundedRect(cx - 560, cy - 170, 1120, 340, 40)
-      panel.lineStyle(8, 0xffd24a, 1)
+      panel.lineStyle(8, 0xd9b873, 1)
       panel.strokeRoundedRect(cx - 560, cy - 170, 1120, 340, 40)
       const t1 = this.add
         .text(cx, cy - 40, title, {
           fontFamily: DISPLAY_FONT_FAMILY,
           fontStyle: '900',
           fontSize: '96px',
-          color: '#ffd24a',
-          stroke: '#2b1696',
+          color: '#d9b873',
+          stroke: '#0f2a20',
           strokeThickness: 12,
         })
         .setOrigin(0.5)

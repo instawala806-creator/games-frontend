@@ -5,10 +5,11 @@ import Badge from '../../design/ui/Badge'
 import Button from '../../design/ui/Button'
 import { cn } from '../../design/ui/cn'
 
+// A warm wash behind each game's art, so the three cards still read apart.
 const accents = {
-  pink: 'from-neon-pink/45 via-plum-700/40 to-transparent',
-  violet: 'from-neon-cyan/35 via-plum-500/35 to-transparent',
-  gold: 'from-gold-300/45 via-plum-700/40 to-transparent',
+  pink: 'from-ruby/25 via-walnut-800/50 to-transparent',
+  violet: 'from-felt-500/30 via-walnut-800/50 to-transparent',
+  gold: 'from-gold-400/30 via-walnut-800/50 to-transparent',
 }
 
 export default function GameCard({ game, index = 0, headingLevel: H = 'h3' }) {
@@ -24,13 +25,13 @@ export default function GameCard({ game, index = 0, headingLevel: H = 'h3' }) {
       className="group glass gold-frame relative flex flex-col overflow-hidden rounded-3xl shadow-card"
     >
       <div className={cn('relative aspect-[16/10] overflow-hidden bg-gradient-to-b', accents[game.accent])}>
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,rgb(42_22_137/0.7),transparent_60%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,rgb(10_29_22/0.85),transparent_62%)]" />
         <GameArt
           art={game.art}
           className="relative h-full w-full px-4 pb-3 pt-12 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
         />
         {/* sheen sweep on hover */}
-        <div className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/15 to-transparent opacity-0 transition-all duration-700 group-hover:left-[120%] group-hover:opacity-100" />
+        <div className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-gold-100/12 to-transparent opacity-0 transition-all duration-700 group-hover:left-[120%] group-hover:opacity-100" />
         <div className="absolute left-4 top-4 flex gap-2">
           <Badge tone="muted">{game.category === 'slots' ? 'Slot' : 'Table'}</Badge>
         </div>

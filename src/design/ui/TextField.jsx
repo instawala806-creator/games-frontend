@@ -24,7 +24,7 @@ export default function TextField({ label, error, hint, className, type = 'text'
             'focus:border-gold-300 focus:bg-white/15 focus:outline-none',
             Icon && 'pl-11',
             isPassword && 'pr-12',
-            error ? 'border-neon-pink' : 'border-white/20',
+            error ? 'border-ruby' : 'border-white/20',
           )}
           {...input}
         />

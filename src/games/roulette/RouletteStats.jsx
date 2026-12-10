@@ -1,7 +1,7 @@
 import { colorOf } from './rules'
 import { cn } from '../../design/ui/cn'
 
-const BG = { red: 'bg-[#e0264f]', black: 'bg-[#1d1450]', green: 'bg-[#0ea86b]' }
+const BG = { red: 'bg-[#b3303e]', black: 'bg-[#1b2b24]', green: 'bg-[#1e7a4f]' }
 
 export function NumberPill({ n, size = 'md', className }) {
   return (
@@ -75,7 +75,7 @@ export default function RouletteStats({ recent, className }) {
       ) : (
         <div className="mt-3 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="w-12 text-xs font-bold uppercase tracking-wider text-neon-pink">Hot</span>
+            <span className="w-12 text-xs font-bold uppercase tracking-wider text-ruby">Hot</span>
             <div className="flex flex-1 justify-end gap-1.5">
               {hot.map(({ n, c }) => (
                 <span key={n} className="flex flex-col items-center">
@@ -86,7 +86,7 @@ export default function RouletteStats({ recent, className }) {
             </div>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <span className="w-12 text-xs font-bold uppercase tracking-wider text-neon-cyan">Cold</span>
+            <span className="w-12 text-xs font-bold uppercase tracking-wider text-teal">Cold</span>
             <div className="flex flex-1 justify-end gap-1.5">
               {cold.map(({ n, c }) => (
                 <span key={n} className="flex flex-col items-center">
@@ -98,25 +98,25 @@ export default function RouletteStats({ recent, className }) {
           </div>
           <Bar
             parts={[
-              { label: 'Red', value: red, className: 'bg-[#e0264f]' },
-              { label: 'Zero', value: zero, className: 'bg-[#0ea86b]' },
-              { label: 'Black', value: nonZero.length - red, className: 'bg-[#1d1450]' },
+              { label: 'Red', value: red, className: 'bg-[#b3303e]' },
+              { label: 'Zero', value: zero, className: 'bg-[#1e7a4f]' },
+              { label: 'Black', value: nonZero.length - red, className: 'bg-[#1b2b24]' },
             ]}
           />
           <Bar
             parts={[
-              { label: 'Odd', value: odd, className: 'bg-plum-500' },
-              { label: 'Even', value: nonZero.length - odd, className: 'bg-plum-700' },
+              { label: 'Odd', value: odd, className: 'bg-walnut-500' },
+              { label: 'Even', value: nonZero.length - odd, className: 'bg-walnut-700' },
             ]}
           />
           <Bar
             parts={[
               { label: '1–18', value: low, className: 'bg-ink-700' },
-              { label: '19–36', value: nonZero.length - low, className: 'bg-plum-700' },
+              { label: '19–36', value: nonZero.length - low, className: 'bg-walnut-700' },
             ]}
           />
           <Bar
-            parts={doz.map((v, i) => ({ label: `Dozen ${i + 1}`, value: v, className: ['bg-ink-700', 'bg-plum-700', 'bg-plum-500'][i] }))}
+            parts={doz.map((v, i) => ({ label: `Dozen ${i + 1}`, value: v, className: ['bg-ink-700', 'bg-walnut-700', 'bg-walnut-500'][i] }))}
           />
           <p className="text-[11px] text-haze">Every spin is independent: past results never change the odds.</p>
         </div>
