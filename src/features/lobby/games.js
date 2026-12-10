@@ -1,0 +1,48 @@
+// Lobby catalogue: presentation data only. Whether a game is playable comes
+// from GET /api/games (see useGames.js); `status` here is the offline fallback.
+//
+// status: 'available'   -> playable, links to /play/:id
+//         'coming-soon' -> shown, but cannot be launched yet
+//         'maintenance' -> temporarily closed by an admin
+
+export const CATEGORIES = [
+  { id: 'all', label: 'All games' },
+  { id: 'slots', label: 'Slots' },
+  { id: 'table', label: 'Table games' },
+]
+
+export const GAMES = [
+  {
+    id: 'slot',
+    name: 'Starlit Sevens',
+    category: 'slots',
+    art: 'slot',
+    accent: 'pink',
+    tagline: 'Five reels of midnight sparkle.',
+    description: '5 reels, 3 rows and 10 paylines with wilds and a free-spins round.',
+    tags: ['5 × 3', '10 lines', 'Free spins'],
+    status: 'coming-soon',
+  },
+  {
+    id: 'roulette',
+    name: 'Velvet Wheel',
+    category: 'table',
+    art: 'roulette',
+    accent: 'violet',
+    tagline: 'One ball. Thirty-seven pockets.',
+    description: 'Single-zero European roulette with every inside and outside bet, live stats and rebet.',
+    tags: ['Single zero', 'Pays up to 35:1', '97.3% RTP'],
+    status: 'coming-soon',
+  },
+  {
+    id: 'blackjack',
+    name: 'Twenty-One Noir',
+    category: 'table',
+    art: 'blackjack',
+    accent: 'gold',
+    tagline: 'Beat the dealer without going bust.',
+    description: 'Classic blackjack: hit, stand and double down against the house.',
+    tags: ['Hit · Stand · Double', 'Dealer stands on 17'],
+    status: 'coming-soon',
+  },
+]

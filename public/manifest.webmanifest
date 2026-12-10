@@ -1,0 +1,15 @@
+{
+  "name": "Nocturne Gold",
+  "short_name": "Nocturne",
+  "description": "Virtual-coin social casino. For entertainment only, 18+.",
+  "start_url": "/lobby",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2b1696",
+  "theme_color": "#2a1689",
+  "icons": [
+    { "src": "/crown.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
