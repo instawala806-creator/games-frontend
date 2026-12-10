@@ -41,7 +41,7 @@ export default function RealtimeProvider({ children }) {
       setAvailable(ok)
       if (!ok || cancelled) return
       // One connection per signed-in identity; reconnects on sign-in / sign-out.
-      socket = io(socketOrigin(), { path: '/socket.io', withCredentials: true, transports: ['polling', 'websocket'] })
+      socket = io(socketOrigin(), { path: '/socket.io', withCredentials: true, transports: ['polling', 'websocket'], reconnectionAttempts: 5 })
       socket.on('connect', () => setConnected(true))
       socket.on('disconnect', () => setConnected(false))
       socket.on('online', (n) => setOnline(n))
