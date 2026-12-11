@@ -9,6 +9,7 @@ export const CATEGORIES = [
   { id: 'all', label: 'All games' },
   { id: 'slots', label: 'Slots' },
   { id: 'table', label: 'Table games' },
+  { id: 'crash', label: 'Crash' },
 ]
 
 export const GAMES = [
@@ -43,6 +44,17 @@ export const GAMES = [
     tagline: 'Beat the dealer without going bust.',
     description: 'Six-deck blackjack with split, double and insurance, plus Perfect Pairs and 21+3 side bets.',
     tags: ['Blackjack pays 3:2', 'Dealer stands on 17', 'Side bets'],
+    status: 'available',
+  },
+  {
+    id: 'crash',
+    name: 'Brass Ascent',
+    category: 'crash',
+    art: 'aviator',
+    accent: 'sky',
+    tagline: 'Cash out before the climb ends.',
+    description: 'One shared climb, everyone on the same round. Take the payout while the plane is still flying — once it leaves, the round is gone.',
+    tags: ['Live multiplier', 'Auto cash-out', 'Provably fair'],
     status: 'available',
   },
 ]

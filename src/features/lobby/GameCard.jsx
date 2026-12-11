@@ -10,7 +10,11 @@ const accents = {
   pink: 'from-ruby/25 via-walnut-800/50 to-transparent',
   violet: 'from-felt-500/30 via-walnut-800/50 to-transparent',
   gold: 'from-gold-400/30 via-walnut-800/50 to-transparent',
+  sky: 'from-teal/28 via-walnut-800/50 to-transparent',
 }
+
+// What the little badge over the art calls this kind of game.
+const KIND = { slots: 'Slot', table: 'Table', crash: 'Crash' }
 
 export default function GameCard({ game, index = 0, headingLevel: H = 'h3' }) {
   const available = game.status === 'available'
@@ -33,7 +37,7 @@ export default function GameCard({ game, index = 0, headingLevel: H = 'h3' }) {
         {/* sheen sweep on hover */}
         <div className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-gold-100/12 to-transparent opacity-0 transition-all duration-700 group-hover:left-[120%] group-hover:opacity-100" />
         <div className="absolute left-4 top-4 flex gap-2">
-          <Badge tone="muted">{game.category === 'slots' ? 'Slot' : 'Table'}</Badge>
+          <Badge tone="muted">{KIND[game.category] ?? 'Table'}</Badge>
         </div>
         <div className="absolute right-4 top-4">
           {available ? (

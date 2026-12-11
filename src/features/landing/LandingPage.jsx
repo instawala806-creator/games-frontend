@@ -128,8 +128,8 @@ export default function LandingPage() {
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeading
             eyebrow="On the floor"
-            title="Three tables, one lounge"
-            description="A five-reel slot, a single-zero wheel and a classic twenty-one table."
+            title="Four ways to play"
+            description="A five-reel slot, a single-zero wheel, a classic twenty-one table and a climb you cash out of."
           />
           <Button to="/lobby" variant="ghost" className="self-start sm:self-auto">
             Open the Lobby <ArrowRight size={16} />

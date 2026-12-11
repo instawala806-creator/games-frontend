@@ -131,6 +131,97 @@ class SoundFx {
   countTick() {
     this.tone(2200, 0.03, { type: 'square', gain: 0.025 })
   }
+
+  // ── Crash: a single-engine plane ────────────────────────────────────────
+  // The engine is one long-running voice whose pitch and brightness follow
+  // the multiplier, so the room hears the climb instead of watching it.
+  engineStart() {
+    if (!this.ready || this.engine) return
+    const t = this.ctx.currentTime
+    const out = this.ctx.createGain()
+    out.gain.setValueAtTime(0.0001, t)
+    out.gain.exponentialRampToValueAtTime(0.07, t + 0.4)
+
+    const filter = this.ctx.createBiquadFilter()
+    filter.type = 'lowpass'
+    filter.Q.value = 3.5
+    filter.frequency.setValueAtTime(480, t)
+
+    const body = this.ctx.createOscillator()
+    body.type = 'sawtooth'
+    body.frequency.setValueAtTime(56, t)
+    const upper = this.ctx.createOscillator()
+    upper.type = 'square'
+    upper.frequency.setValueAtTime(84, t)
+    const upperGain = this.ctx.createGain()
+    upperGain.gain.value = 0.3
+
+    // a slow wobble, the way a propeller beats against itself
+    const lfo = this.ctx.createOscillator()
+    lfo.frequency.value = 11
+    const lfoGain = this.ctx.createGain()
+    lfoGain.gain.value = 6
+    lfo.connect(lfoGain).connect(body.frequency)
+
+    body.connect(filter)
+    upper.connect(upperGain).connect(filter)
+    filter.connect(out).connect(this.master)
+    body.start(t)
+    upper.start(t)
+    lfo.start(t)
+    this.engine = { body, upper, lfo, out, filter }
+    this.noise(0.5, { gain: 0.1, from: 300, to: 1500, q: 0.7 })
+  }
+
+  /** Follow the climb: `mult` is in hundredths, as everywhere else. */
+  engineTo(mult) {
+    if (!this.engine) return
+    const t = this.ctx.currentTime
+    const climb = Math.min(2.4, Math.log(Math.max(1, mult / 100)))
+    this.engine.body.frequency.setTargetAtTime(56 + climb * 42, t, 0.12)
+    this.engine.upper.frequency.setTargetAtTime(84 + climb * 70, t, 0.12)
+    this.engine.filter.frequency.setTargetAtTime(480 + climb * 900, t, 0.15)
+    this.engine.lfo.frequency.setTargetAtTime(11 + climb * 6, t, 0.2)
+  }
+
+  engineStop(fade = 0.25) {
+    const e = this.engine
+    if (!e) return
+    this.engine = null
+    const t = this.ctx.currentTime
+    e.out.gain.cancelScheduledValues(t)
+    e.out.gain.setValueAtTime(Math.max(0.0001, e.out.gain.value), t)
+    e.out.gain.exponentialRampToValueAtTime(0.0001, t + fade)
+    e.body.stop(t + fade + 0.05)
+    e.upper.stop(t + fade + 0.05)
+    e.lfo.stop(t + fade + 0.05)
+  }
+
+  flyAway() {
+    this.engineStop(0.5)
+    // the engine note falls away as the plane leaves
+    this.tone(300, 0.75, { type: 'sawtooth', gain: 0.1, slideTo: 60 })
+    this.noise(0.85, { gain: 0.16, from: 2600, to: 240, q: 0.7 })
+    this.tone(110, 0.3, { type: 'sine', gain: 0.14, slideTo: 70, delay: 0.1 })
+  }
+
+  cashOut(level = 1) {
+    const notes = [659.25, 987.77, 1318.5, 1760]
+    notes.slice(0, Math.min(2 + level, notes.length)).forEach((f, i) => {
+      this.tone(f, 0.26, { type: 'triangle', gain: 0.2, delay: i * 0.07 })
+      this.tone(f * 2, 0.12, { type: 'sine', gain: 0.06, delay: i * 0.07 })
+    })
+    this.noise(0.5, { gain: 0.05, from: 5000, to: 11000, q: 0.5, delay: 0.05 })
+  }
+
+  takeOff() {
+    this.tone(150, 0.5, { type: 'sawtooth', gain: 0.08, slideTo: 520 })
+    this.noise(0.55, { gain: 0.12, from: 500, to: 3200, q: 0.8 })
+  }
+
+  betTick(last) {
+    this.tone(last ? 1320 : 880, last ? 0.12 : 0.05, { type: 'triangle', gain: last ? 0.12 : 0.06 })
+  }
 }
 
 export const sfx = new SoundFx()

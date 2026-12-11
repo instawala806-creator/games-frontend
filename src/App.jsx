@@ -11,8 +11,19 @@ const SlotGamePage = lazy(() => import('./games/slot/SlotGamePage'))
 const RouletteGamePage = lazy(() => import('./games/roulette/RouletteGamePage'))
 const BlackjackGamePage = lazy(() => import('./games/blackjack/BlackjackGamePage'))
 const LiveTablePage = lazy(() => import('./games/blackjack/LiveTablePage'))
+const CrashGamePage = lazy(() => import('./games/crash/CrashGamePage'))
 const AccountPage = lazy(() => import('./features/account/AccountPage'))
 const NotFoundPage = lazy(() => import('./features/system/NotFoundPage'))
+
+// The admin panel is its own app: no casino chrome, and loaded only when
+// somebody actually goes there.
+const AdminLogin = lazy(() => import('./features/admin/AdminLogin'))
+const AdminLayout = lazy(() => import('./features/admin/AdminLayout'))
+const OverviewPage = lazy(() => import('./features/admin/OverviewPage'))
+const PlayersPage = lazy(() => import('./features/admin/PlayersPage'))
+const GamesPage = lazy(() => import('./features/admin/GamesPage'))
+const RoundsPage = lazy(() => import('./features/admin/RoundsPage'))
+const ActivityPage = lazy(() => import('./features/admin/ActivityPage'))
 
 export default function App() {
   return (
@@ -55,6 +66,14 @@ export default function App() {
           }
         />
         <Route
+          path="play/crash"
+          element={
+            <RequireAuth>
+              <CrashGamePage />
+            </RequireAuth>
+          }
+        />
+        <Route
           path="account"
           element={
             <RequireAuth>
@@ -63,6 +82,15 @@ export default function App() {
           }
         />
         <Route path="*" element={<NotFoundPage />} />
+      </Route>
+
+      <Route path="admin/login" element={<AdminLogin />} />
+      <Route path="admin" element={<AdminLayout />}>
+        <Route index element={<OverviewPage />} />
+        <Route path="players" element={<PlayersPage />} />
+        <Route path="games" element={<GamesPage />} />
+        <Route path="rounds" element={<RoundsPage />} />
+        <Route path="activity" element={<ActivityPage />} />
       </Route>
     </Routes>
   )
