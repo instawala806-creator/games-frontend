@@ -4,9 +4,12 @@ import { RealtimeContext } from './realtimeContext'
 import { useAuth } from '../auth/useAuth'
 import { api } from '../../lib/api'
 
-// Socket server lives with the API. With a relative API URL (dev proxy or a
-// reverse proxy) it is this page's own origin.
+// Socket server lives with the API.
+// VITE_SOCKET_URL takes priority (needed on Vercel where /socket.io cannot be proxied).
+// Falls back to VITE_API_URL origin, then undefined (same origin, for dev proxy).
 function socketOrigin() {
+  const socket = import.meta.env.VITE_SOCKET_URL
+  if (socket) return socket.replace(/\/$/, '')
   const api = import.meta.env.VITE_API_URL
   if (!api || api.startsWith('/')) return undefined
   return new URL(api).origin
