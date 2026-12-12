@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AuthContext } from './authContext'
 import { api } from '../../lib/api'
+import { withVisitor } from '../../lib/fingerprint'
+import { signInWithPasskey } from '../../lib/passkeys'
 
 export default function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -20,14 +22,15 @@ export default function AuthProvider({ children }) {
   useEffect(() => {
     const ctrl = new AbortController()
     let timer = null
-    // Only a real "not signed in" answer makes the visitor a guest. If the
-    // server can't be reached (restart, flaky network), keep trying instead
-    // of signing the player out.
+    // Asking who is signed in, if anybody. This one answers for a guest as
+    // readily as for a player, so arriving signed out is not a refusal.
+    // Only a real answer settles it: if the server can't be reached
+    // (restart, flaky network), keep trying instead of signing them out.
     const check = (attempt = 0) =>
-      api('/auth/me', { signal: ctrl.signal })
+      api('/auth/session', { signal: ctrl.signal })
         .then(({ user }) => {
           setUser(user)
-          setStatus('authenticated')
+          setStatus(user ? 'authenticated' : 'guest')
         })
         .catch((err) => {
           if (err?.name === 'AbortError') return
@@ -46,21 +49,47 @@ export default function AuthProvider({ children }) {
     }
   }, [])
 
-  const login = useCallback(async (values) => {
-    const { user } = await api('/auth/login', { method: 'POST', body: values })
+  const arrive = useCallback((next) => {
     setNotice('')
-    setUser(user)
+    setUser(next)
     setStatus('authenticated')
-    return user
+    return next
   }, [])
 
-  const register = useCallback(async (values) => {
-    const { user } = await api('/auth/register', { method: 'POST', body: values })
-    setNotice('')
-    setUser(user)
-    setStatus('authenticated')
-    return user
-  }, [])
+  /**
+   * The password step. It does not always end in a session: a browser this
+   * account has never used is answered with `step: 'verify'` and a code,
+   * which the page then collects. Either way the caller gets one object and
+   * decides what to show.
+   */
+  const login = useCallback(
+    async (values) => {
+      const res = await api('/auth/login', { method: 'POST', body: await withVisitor(values) })
+      if (res?.step === 'verify') return res
+      return { user: arrive(res.user) }
+    },
+    [arrive],
+  )
+
+  /** The code that a sign-in from a new browser asked for. */
+  const confirmLogin = useCallback(
+    async ({ challengeToken, code }) => {
+      const { user } = await api('/auth/login/verify', { method: 'POST', body: await withVisitor({ challengeToken, code }) })
+      return arrive(user)
+    },
+    [arrive],
+  )
+
+  /** The fingerprint, face or screen lock on the player's own device. */
+  const loginWithPasskey = useCallback(async () => arrive(await signInWithPasskey(await withVisitor())), [arrive])
+
+  // Each field on the sign-up form is confirmed where it is typed, and the
+  // page holds the notes that come back. This is the finish: the form, both
+  // notes, and the session that arrives with the new account.
+  const signup = useCallback(
+    async (form) => arrive((await api('/auth/signup', { method: 'POST', body: await withVisitor(form) })).user),
+    [arrive],
+  )
 
   const logout = useCallback(async () => {
     try {
@@ -82,9 +111,24 @@ export default function AuthProvider({ children }) {
     setUser((u) => (u ? { ...u, balance } : u))
   }, [])
 
+  /** The account page confirms an address or a number and hands back the user. */
+  const refreshUser = useCallback((next) => setUser(next), [])
+
   const value = useMemo(
-    () => ({ user, status, notice, login, register, logout, logoutAll, setBalance }),
-    [user, status, notice, login, register, logout, logoutAll, setBalance],
+    () => ({
+      user,
+      status,
+      notice,
+      login,
+      confirmLogin,
+      loginWithPasskey,
+      signup,
+      logout,
+      logoutAll,
+      setBalance,
+      refreshUser,
+    }),
+    [user, status, notice, login, confirmLogin, loginWithPasskey, signup, logout, logoutAll, setBalance, refreshUser],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

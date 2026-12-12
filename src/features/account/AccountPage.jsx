@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { motion } from 'motion/react'
-import { ArrowDownLeft, ArrowUpRight, Coins, Gift, LoaderCircle, LogOut, MonitorSmartphone, ShieldCheck, Wallet } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Coins, Fingerprint, Gift, LoaderCircle, LogOut, MonitorSmartphone, ShieldCheck, Wallet } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { api, formatCoins } from '../../lib/api'
 import Button from '../../design/ui/Button'
 import TextField from '../../design/ui/TextField'
 import PasswordMeter from '../auth/PasswordMeter'
+import IdentityTab from './IdentityTab'
 import { cn } from '../../design/ui/cn'
 
 const TABS = [
   { id: 'wallet', label: 'Wallet', icon: Wallet },
+  { id: 'identity', label: 'Identity', icon: Fingerprint },
   { id: 'security', label: 'Security', icon: ShieldCheck },
 ]
 const TYPE = {
@@ -202,8 +204,24 @@ export default function AccountPage() {
     navigate('/')
   }
 
+  const missing = [!user.emailVerified && 'confirm your email', !user.phoneVerified && 'add your mobile number'].filter(Boolean)
+
   return (
     <section className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+      {/* Accounts made before any of this was asked for keep playing; they
+          are only asked, once they are in here, to fill the gaps. */}
+      {missing.length > 0 && tab !== 'identity' && (
+        <button
+          type="button"
+          onClick={() => setTab('identity')}
+          className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-gold-300/45 bg-gold-300/10 px-4 py-3 text-left text-sm font-medium text-gold-100 hover:bg-gold-300/15"
+        >
+          <ShieldCheck size={18} className="shrink-0 text-gold-300" />
+          <span>
+            Finish securing your account: {missing.join(' and ')}. It takes a minute and keeps your coins yours.
+          </span>
+        </button>
+      )}
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="glass gold-frame rounded-3xl p-5 sm:p-7">
         <div className="flex items-center gap-4">
           <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(150deg,var(--color-ruby),var(--color-walnut-500))] font-display text-2xl font-bold text-white shadow-glow-deep">
@@ -228,7 +246,7 @@ export default function AccountPage() {
         </div>
       </motion.div>
 
-      <div className="mt-6 grid grid-cols-2 rounded-2xl border border-white/15 bg-white/5 p-1" role="tablist">
+      <div className="mt-6 grid grid-cols-3 rounded-2xl border border-white/15 bg-white/5 p-1" role="tablist">
         {TABS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -247,7 +265,7 @@ export default function AccountPage() {
       </div>
 
       <div className="glass mt-4 rounded-3xl p-5 sm:p-7" role="tabpanel">
-        {tab === 'wallet' ? <WalletTab /> : <SecurityTab />}
+        {tab === 'wallet' ? <WalletTab /> : tab === 'identity' ? <IdentityTab /> : <SecurityTab />}
       </div>
 
       <button

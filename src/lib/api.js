@@ -35,6 +35,12 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
   }
   if (!res.ok) {
     const e = data?.error
+    // 502/503/504 come from the proxy, not the app: there is no JSON error
+    // to read, so say the server is down rather than "something went wrong".
+    // Production sees this too while the backend restarts or wakes up.
+    if (!e && res.status >= 502 && res.status <= 504) {
+      throw new ApiError(res.status, 'SERVER_DOWN', 'The game server is not responding. It may be restarting — try again in a moment.')
+    }
     // A signed-in request was refused: the session ended (expired, password
     // changed elsewhere, or suspended). Let the auth layer react once.
     if ((res.status === 401 || e?.code === 'ACCOUNT_SUSPENDED') && !path.startsWith('/auth/')) {
