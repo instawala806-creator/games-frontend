@@ -24,6 +24,7 @@ const PlayersPage = lazy(() => import('./features/admin/PlayersPage'))
 const GamesPage = lazy(() => import('./features/admin/GamesPage'))
 const RoundsPage = lazy(() => import('./features/admin/RoundsPage'))
 const ActivityPage = lazy(() => import('./features/admin/ActivityPage'))
+const WithdrawalsPage = lazy(() => import('./features/admin/WithdrawalsPage'))
 
 export default function App() {
   return (
@@ -91,6 +92,7 @@ export default function App() {
         <Route path="games" element={<GamesPage />} />
         <Route path="rounds" element={<RoundsPage />} />
         <Route path="activity" element={<ActivityPage />} />
+        <Route path="withdrawals" element={<WithdrawalsPage />} />
       </Route>
     </Routes>
   )

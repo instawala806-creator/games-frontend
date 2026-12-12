@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router'
-import { Activity, ChartColumn, Dices, LogOut, Menu, ShieldCheck, Users, X } from 'lucide-react'
+import { Activity, ChartColumn, Dices, LogOut, Menu, ShieldCheck, Users, X, Banknote } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import PageLoader from '../../app/layout/PageLoader'
 import { cn } from '../../design/ui/cn'
@@ -17,6 +17,7 @@ const NAV = [
   { to: '/admin/games', label: 'Games', icon: Dices },
   { to: '/admin/rounds', label: 'Rounds', icon: Activity },
   { to: '/admin/activity', label: 'Activity', icon: ShieldCheck },
+  { to: '/admin/withdrawals', label: 'Withdrawals', icon: Banknote },
 ]
 
 function Nav({ onNavigate }) {
