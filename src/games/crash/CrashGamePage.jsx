@@ -39,7 +39,7 @@ function loadSlots(count, minBet) {
 
 export default function CrashGamePage() {
   const { user } = useAuth()
-  const { socket, connected, holdBalance } = useRealtime()
+  const { socket, connected, identified, holdBalance } = useRealtime()
 
   const [config, setConfig] = useState(null)
   const [loadError, setLoadError] = useState(null)
@@ -116,6 +116,10 @@ export default function CrashGamePage() {
         flash('Reconnecting to the table…')
         return null
       }
+      if (!identified) {
+        flash('Restoring your session — one moment.')
+        return null
+      }
       try {
         const res = await socket.timeout(8000).emitWithAck(event, data)
         if (!res.ok) {
@@ -128,7 +132,7 @@ export default function CrashGamePage() {
         return null
       }
     },
-    [socket, flash],
+    [socket, identified, flash],
   )
 
   useEffect(() => {
@@ -240,6 +244,35 @@ export default function CrashGamePage() {
       if (socket.connected) socket.emit('crash:leave', {})
     }
   }, [socket, config, flash])
+
+  // The table without a socket. A dropped connection used to leave the page
+  // on "Opening the table…" for as long as it lasted; this keeps the real
+  // round, its clock and its history on screen from the API while the socket
+  // finds its way back. Betting still needs the socket, and says so.
+  useEffect(() => {
+    if (connected || !config) return undefined
+    let alive = true
+    let timer
+    const pull = async () => {
+      try {
+        const { state: s } = await api('/games/crash/state')
+        if (!alive) return
+        if (s) {
+          setOffset(s.serverNow - Date.now())
+          setState(s)
+          if (s.phase !== 'running') setLive(s.phase === 'crashed' ? (s.crashPoint ?? ONE) : ONE)
+        }
+      } catch {
+        /* keep trying: the next pull is already scheduled */
+      }
+      if (alive) timer = setTimeout(pull, 2000)
+    }
+    pull()
+    return () => {
+      alive = false
+      clearTimeout(timer)
+    }
+  }, [connected, config])
 
   // ------------------------------------------------------- round bookkeeping
 
@@ -467,8 +500,10 @@ export default function CrashGamePage() {
             )}
           </AnimatePresence>
 
-          {!connected && (
-            <p className="absolute inset-x-0 top-0 bg-ink-950/80 py-1.5 text-center text-[11px] font-semibold text-gold-200">Reconnecting…</p>
+          {(!connected || (user && !identified)) && (
+            <p className="absolute inset-x-0 top-0 bg-ink-950/80 py-1.5 text-center text-[11px] font-semibold text-gold-200">
+              {connected ? 'Restoring your session…' : 'Reconnecting…'}
+            </p>
           )}
         </div>
 
@@ -485,8 +520,8 @@ export default function CrashGamePage() {
             run={runs[i] ?? null}
             liveMultiplier={live}
             busy={!!pending[i]}
-            disabled={!user || !connected}
-            disabledReason={!user ? 'Sign in to play.' : 'Waiting for the table…'}
+            disabled={!user || !connected || !identified}
+            disabledReason={!user ? 'Sign in to play.' : !connected ? 'Waiting for the table…' : 'Restoring your session…'}
             onStake={(v) => setSlot(i, { stake: v })}
             onAutoCashOut={(v) => setSlot(i, { autoCashOut: v })}
             onOpenAuto={() => setAutoFor(i)}

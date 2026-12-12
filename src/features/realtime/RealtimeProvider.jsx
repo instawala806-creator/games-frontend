@@ -15,6 +15,21 @@ function socketOrigin() {
   return new URL(api).origin
 }
 
+// When the socket server is on another origin — Vercel in front, Render
+// behind — the browser will not send the session cookie with the connection,
+// so the table would see every player as a guest and refuse their bets. The
+// page asks the API over its own origin, where the cookie does work, for a
+// short-lived ticket and hands that over as the socket connects. Socket.io
+// calls this again on every reconnect, so a fresh ticket is always used.
+function withTicket(signedIn) {
+  return (cb) => {
+    if (!signedIn) return cb({})
+    api('/auth/socket-ticket', { method: 'POST' })
+      .then(({ ticket }) => cb({ token: ticket }))
+      .catch(() => cb({})) // connect as a guest; the page says so rather than hanging
+  }
+}
+
 // Serverless hosting (Vercel) has no socket server: /api/health then says
 // realtime: false and we don't try to connect. Asked once per page load.
 let realtimeCheck = null
@@ -31,6 +46,9 @@ export default function RealtimeProvider({ children }) {
   const [online, setOnline] = useState(null)
   const [wins, setWins] = useState([])
   const [connected, setConnected] = useState(false)
+  // Connected is not the same as recognised: a socket can come up as a guest
+  // (expired session, ticket refused) and would then refuse every bet.
+  const [identified, setIdentified] = useState(false)
   const [available, setAvailable] = useState(true)
   const [socket, setSocket] = useState(null)
   const held = useRef(false)
@@ -41,15 +59,50 @@ export default function RealtimeProvider({ children }) {
     if (status === 'loading') return
     let sock = null
     let cancelled = false
+    let retryTimer = null
     realtimeAvailable().then((ok) => {
       setAvailable(ok)
       if (!ok || cancelled) return
       // One connection per signed-in identity; reconnects on sign-in / sign-out.
-      const socket = io(socketOrigin(), { path: '/socket.io', withCredentials: true, transports: ['polling', 'websocket'], reconnectionAttempts: 5 })
+      const socket = io(socketOrigin(), {
+        path: '/socket.io',
+        withCredentials: true,
+        transports: ['polling', 'websocket'],
+        auth: withTicket(!!userId),
+        // A live table must find its way back on its own: a dropped
+        // connection that never retries leaves a player watching nothing.
+        reconnection: true,
+        reconnectionAttempts: Infinity,
+        reconnectionDelay: 700,
+        reconnectionDelayMax: 5000,
+      })
       sock = socket
       setSocket(socket)
+      let retries = 0
       socket.on('connect', () => setConnected(true))
-      socket.on('disconnect', () => setConnected(false))
+      socket.on('disconnect', () => {
+        setConnected(false)
+        setIdentified(false)
+      })
+      socket.on('session', (s) => {
+        const signedIn = !!s?.signedIn
+        setIdentified(signedIn)
+        if (signedIn) {
+          retries = 0
+          return
+        }
+        // Signed in on this page but a guest on the socket: the ticket did
+        // not get there. Reconnect with a fresh one a couple of times before
+        // settling for the message on the table.
+        if (!userId || retries >= 3) return
+        retries += 1
+        clearTimeout(retryTimer)
+        retryTimer = setTimeout(() => {
+          if (cancelled || !socket.connected) return
+          socket.disconnect()
+          socket.connect()
+        }, 900 * retries)
+      })
       socket.on('online', (n) => setOnline(n))
       socket.on('wins:recent', (list) => setWins(list))
       socket.on('win', (item) => setWins((w) => [item, ...w.filter((x) => x.id !== item.id)].slice(0, 20)))
@@ -61,9 +114,11 @@ export default function RealtimeProvider({ children }) {
     })
     return () => {
       cancelled = true
+      clearTimeout(retryTimer)
       sock?.close()
       setSocket(null)
       setConnected(false)
+      setIdentified(false)
     }
   }, [userId, status, setBalance])
 
@@ -79,6 +134,9 @@ export default function RealtimeProvider({ children }) {
     [setBalance],
   )
 
-  const value = useMemo(() => ({ online, wins, connected, available, holdBalance, socket }), [online, wins, connected, available, holdBalance, socket])
+  const value = useMemo(
+    () => ({ online, wins, connected, identified, available, holdBalance, socket }),
+    [online, wins, connected, identified, available, holdBalance, socket],
+  )
   return <RealtimeContext.Provider value={value}>{children}</RealtimeContext.Provider>
 }

@@ -140,7 +140,7 @@ function Dealer({ dealer, w, finished }) {
 
 export default function LiveTablePage() {
   const { user } = useAuth()
-  const { socket, connected, available } = useRealtime()
+  const { socket, connected, identified, available } = useRealtime()
   const isPhone = useMedia('(max-width: 767px)')
   const [vw, vh] = useViewport()
   const [config, setConfig] = useState(null)
@@ -193,6 +193,10 @@ export default function LiveTablePage() {
         flash('Reconnecting to the table…')
         return null
       }
+      if (!identified) {
+        flash('Restoring your session — one moment.')
+        return null
+      }
       try {
         const res = await socket.timeout(8000).emitWithAck(event, data)
         if (!res.ok) {
@@ -205,7 +209,7 @@ export default function LiveTablePage() {
         return null
       }
     },
-    [socket, flash],
+    [socket, identified, flash],
   )
 
   // Watch the chosen table (again after every reconnect) and follow its state.

@@ -6,7 +6,8 @@
   "outputDirectory": "dist",
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://games-backend-p9vv.onrender.com/api/:path*" },
-    { "source": "/socket.io/:path*", "destination": "https://games-backend-p9vv.onrender.com/socket.io/:path*" },
+    { "source": "/socket.io", "destination": "https://games-backend-p9vv.onrender.com/socket.io" },
+    { "source": "/socket.io/(.*)", "destination": "https://games-backend-p9vv.onrender.com/socket.io/$1" },
     { "source": "/((?!api/|socket\\.io/|assets/).*)", "destination": "/index.html" }
   ],
   "headers": [

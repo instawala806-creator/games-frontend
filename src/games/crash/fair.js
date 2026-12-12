@@ -49,15 +49,21 @@ export async function verifyRound({ seed, previousSeed, salt, houseEdge, crashPo
 /**
  * Walks a run of consecutive rounds, newest first, and reports the first
  * thing that does not add up. Rounds come from GET /games/crash/rounds.
+ *
+ * A chain is finite. When one is played out the house commits to the next
+ * and publishes its commitment before its first round, so two rounds either
+ * side of that change are not links in one chain and must not be checked as
+ * though they were. Every other round still has to hash into the one before.
  */
 export async function auditRounds(rounds, salt, houseEdge) {
   const checked = []
   for (let i = 0; i < rounds.length; i++) {
     const r = rounds[i]
     const next = rounds[i + 1] // the round before it in time
+    const linked = next?.roundNo === r.roundNo - 1 && (next.commitment ?? null) === (r.commitment ?? null)
     const result = await verifyRound({
       seed: r.seed,
-      previousSeed: next?.roundNo === r.roundNo - 1 ? next.seed : null,
+      previousSeed: linked ? next.seed : null,
       salt,
       houseEdge,
       crashPoint: r.crashPoint,
