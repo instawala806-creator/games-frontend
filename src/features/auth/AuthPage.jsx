@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { motion } from 'motion/react'
 import { ArrowLeft, AtSign, Fingerprint, Gift, LoaderCircle, Lock, Phone, ShieldCheck, User } from 'lucide-react'
@@ -11,8 +11,7 @@ import PasswordMeter from './PasswordMeter'
 import VerifyPanel from './VerifyPanel'
 import VerifiedField from './VerifiedField'
 import { passwordChecks } from './passwordStrength'
-import { passkeysSupported, signInWithPasskey, wasCancelled } from '../../lib/passkeys'
-import { withVisitor } from '../../lib/fingerprint'
+import { passkeysUsable, wasCancelled } from '../../lib/passkeys'
 import { SITE } from '../../config/site'
 import { cn } from '../../design/ui/cn'
 
@@ -34,7 +33,7 @@ const EMPTY = {
 
 export default function AuthPage({ mode }) {
   const isLogin = mode === 'login'
-  const { status, notice, login, confirmLogin, signup } = useAuth()
+  const { status, notice, login, confirmLogin, signup, loginWithPasskey } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const from = location.state?.from ?? '/lobby'
@@ -44,6 +43,16 @@ export default function AuthPage({ mode }) {
   const [formError, setFormError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [passkeyBusy, setPasskeyBusy] = useState(false)
+  // Asked once, because the answer needs a round trip to the platform.
+  const [canPasskey, setCanPasskey] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+    passkeysUsable().then((ok) => alive && setCanPasskey(ok))
+    return () => {
+      alive = false
+    }
+  }, [])
   // The single code a sign-in from a new browser asks for. Sign-up has no
   // step of its own any more: its fields confirm themselves in place.
   const [pending, setPending] = useState(null)
@@ -110,10 +119,20 @@ export default function AuthPage({ mode }) {
     setPasskeyBusy(true)
     setFormError('')
     try {
-      await signInWithPasskey(await withVisitor())
+      // Through the provider, so the session the server just started is the
+      // one the rest of the app sees. Signing in on the server alone would
+      // leave this page a guest, and the redirect would land back here.
+      await loginWithPasskey()
       navigate(from, { replace: true })
     } catch (err) {
-      if (!wasCancelled(err)) setFormError(err.message || 'That passkey could not be used. Sign in with your password instead.')
+      // WebAuthn deliberately gives the same answer whether the person
+      // changed their mind or the device simply had no passkey for us, so
+      // say something that covers both rather than nothing at all.
+      setFormError(
+        wasCancelled(err)
+          ? 'No passkey was used. If you have not added one on this device yet, sign in with your password and add it from your account page.'
+          : err.message || 'That passkey could not be used. Sign in with your password instead.',
+      )
     } finally {
       setPasskeyBusy(false)
     }
@@ -367,7 +386,7 @@ export default function AuthPage({ mode }) {
 
               {/* The device's own fingerprint, face or screen lock. Only on
                   sign-in, and only where the browser can actually do it. */}
-              {isLogin && passkeysSupported() && (
+              {isLogin && canPasskey && (
                 <>
                   <div className="my-5 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-haze">
                     <span className="h-px flex-1 bg-white/15" /> or <span className="h-px flex-1 bg-white/15" />

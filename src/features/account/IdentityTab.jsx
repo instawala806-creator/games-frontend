@@ -5,7 +5,7 @@ import { api } from '../../lib/api'
 import Button from '../../design/ui/Button'
 import TextField from '../../design/ui/TextField'
 import VerifyPanel from '../auth/VerifyPanel'
-import { addPasskey, passkeysSupported, wasCancelled } from '../../lib/passkeys'
+import { addPasskey, passkeysUsable, wasCancelled } from '../../lib/passkeys'
 import { visitorId } from '../../lib/fingerprint'
 import { cn } from '../../design/ui/cn'
 
@@ -56,6 +56,17 @@ export default function IdentityTab() {
   const [phoneError, setPhoneError] = useState(null)
   const [busy, setBusy] = useState('')
   const [passkeys, setPasskeys] = useState(null)
+  // Whether this device can complete a passkey at all, not merely whether
+  // the browser knows the word. Asked once, asynchronously.
+  const [canPasskey, setCanPasskey] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+    passkeysUsable().then((ok) => alive && setCanPasskey(ok))
+    return () => {
+      alive = false
+    }
+  }, [])
   const [devices, setDevices] = useState(null)
 
   // Reads only: the fetch returns the data and the callers decide what to
@@ -150,6 +161,12 @@ export default function IdentityTab() {
         setMsg({ ok: true, text: 'Passkey added. You can now sign in with your fingerprint.' })
       } catch (err) {
         if (!wasCancelled(err)) throw err
+        // The device said no — cancelled, or nothing here that can hold a
+        // passkey. Either way, saying so beats a button that does nothing.
+        setMsg({
+          ok: false,
+          text: 'No passkey was added. Your device either cancelled, or has no fingerprint, face or screen lock set up yet.',
+        })
       }
     })
 
@@ -258,9 +275,10 @@ export default function IdentityTab() {
           </p>
         </div>
 
-        {!passkeysSupported() ? (
+        {!canPasskey ? (
           <p className="rounded-2xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-haze">
-            This browser cannot use passkeys. Try your phone, or Chrome, Safari or Edge on a device with a screen lock.
+            This device has nothing to sign with. A passkey needs a fingerprint reader, a face scanner or a screen lock
+            — set one up here, or add the passkey from your phone instead.
           </p>
         ) : (
           <>

@@ -10,15 +10,23 @@ import { cn } from '../../design/ui/cn'
 // here, so the list is a record rather than a view that can be tidied up.
 
 const LABEL = {
-  'auth.registered': 'Registered',
+  'auth.register': 'Registered',
   'auth.login': 'Signed in',
+  'auth.login_passkey': 'Signed in with a passkey',
+  'auth.login_step_up': 'Confirmed a new browser',
   'auth.login_failed': 'Sign-in failed',
   'auth.logout': 'Signed out',
-  'auth.password_changed': 'Changed password',
   'auth.logout_all': 'Signed out everywhere',
+  'auth.password_changed': 'Changed password',
+  'auth.email_verified': 'Confirmed an email',
+  'auth.phone_verified': 'Confirmed a number',
+  'auth.passkey_added': 'Added a passkey',
+  'auth.passkey_removed': 'Removed a passkey',
+  'auth.device_removed': 'Forgot a browser',
   'admin.user_updated': 'Changed an account',
   'admin.balance_adjusted': 'Adjusted a balance',
   'admin.game_updated': 'Changed a game',
+  'admin.withdrawal_resolved': 'Settled a withdrawal',
 }
 
 const FILTERS = [

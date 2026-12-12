@@ -12,7 +12,6 @@ import { cn } from '../../design/ui/cn'
 
 const TABS = [
   { id: 'wallet', label: 'Wallet', icon: Wallet },
-  { id: 'payments', label: 'Payments', icon: BadgeIndianRupee },
   { id: 'identity', label: 'Identity', icon: Fingerprint },
   { id: 'security', label: 'Security', icon: ShieldCheck },
 ]
@@ -529,7 +528,7 @@ export default function AccountPage() {
       </div>
 
       <div className="glass mt-4 rounded-3xl p-5 sm:p-7" role="tabpanel">
-        {tab === 'wallet' ? <WalletTab /> : tab === 'payments' ? <PaymentsTab /> : tab === 'identity' ? <IdentityTab /> : <SecurityTab />}
+        {tab === 'wallet' ? <WalletTab /> : tab === 'identity' ? <IdentityTab /> : <SecurityTab />}
       </div>
 
       <button

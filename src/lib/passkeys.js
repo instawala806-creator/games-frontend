@@ -1,4 +1,10 @@
-import { browserSupportsWebAuthn, startAuthentication, startRegistration } from '@simplewebauthn/browser'
+import {
+  WebAuthnAbortService,
+  browserSupportsWebAuthn,
+  platformAuthenticatorIsAvailable,
+  startAuthentication,
+  startRegistration,
+} from '@simplewebauthn/browser'
 import { api } from './api'
 
 /**
@@ -11,6 +17,42 @@ import { api } from './api'
  */
 
 export const passkeysSupported = () => browserSupportsWebAuthn()
+
+/**
+ * Whether this browser can actually complete a passkey, rather than merely
+ * knowing the words. A browser can support WebAuthn and still have nothing
+ * to sign with — no fingerprint reader, no screen lock, a stripped-down or
+ * automated profile — and there the prompt never appears and the promise
+ * never settles. We ask first, and hide the button when the answer is no.
+ */
+export async function passkeysUsable() {
+  if (!browserSupportsWebAuthn()) return false
+  try {
+    return await platformAuthenticatorIsAvailable()
+  } catch {
+    return false
+  }
+}
+
+/**
+ * The browser is supposed to give up on its own, and mostly does. When it
+ * does not, nothing ever comes back and the button spins for ever, so we
+ * end the ceremony ourselves and treat it as a cancellation.
+ */
+const CEREMONY_TIMEOUT = 75_000
+
+function withTimeout(promise) {
+  let timer
+  const bail = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      WebAuthnAbortService.cancelCeremony()
+      const err = new Error('Your device did not answer in time.')
+      err.name = 'AbortError'
+      reject(err)
+    }, CEREMONY_TIMEOUT)
+  })
+  return Promise.race([promise, bail]).finally(() => clearTimeout(timer))
+}
 
 /** A friendly, non-identifying name for the key, so a list is readable. */
 function deviceLabel() {
@@ -25,7 +67,7 @@ function deviceLabel() {
 /** Adds a passkey to the account that is already signed in. */
 export async function addPasskey(label) {
   const { options } = await api('/auth/passkey/register/start', { method: 'POST' })
-  const response = await startRegistration({ optionsJSON: options })
+  const response = await withTimeout(startRegistration({ optionsJSON: options }))
   const { passkey } = await api('/auth/passkey/register/finish', {
     method: 'POST',
     body: { response, label: label || deviceLabel() },
@@ -36,7 +78,7 @@ export async function addPasskey(label) {
 /** Signs in with whichever passkey the browser holds for this site. */
 export async function signInWithPasskey(extra = {}) {
   const { options } = await api('/auth/passkey/login/start', { method: 'POST' })
-  const response = await startAuthentication({ optionsJSON: options })
+  const response = await withTimeout(startAuthentication({ optionsJSON: options }))
   const { user } = await api('/auth/passkey/login/finish', { method: 'POST', body: { response, ...extra } })
   return user
 }
