@@ -31,12 +31,12 @@ export default function AppLayout() {
       <AmbientBackground />
       <ScrollToTop />
       <Header className={cn(inGame && 'max-md:hidden')} />
-      <main id="main" className={cn('flex-1', !inGame && 'pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0')}>
+      <main id="main" className={cn('flex-1', !inGame && 'pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:pb-0')}>
         <Suspense fallback={<PageLoader />}>
           <Outlet />
         </Suspense>
       </main>
-      <Footer className={cn(inGame ? 'max-md:hidden' : 'max-md:mb-[calc(4rem+env(safe-area-inset-bottom))]')} />
+      <Footer className={cn(inGame ? 'max-md:hidden' : 'max-md:mb-[calc(5.75rem+env(safe-area-inset-bottom))]')} />
       {!inGame && <BottomNav />}
     </div>
   )
