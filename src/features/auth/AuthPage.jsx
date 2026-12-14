@@ -58,7 +58,7 @@ export default function AuthPage({ mode }) {
   const [pending, setPending] = useState(null)
   const [codeError, setCodeError] = useState({})
   // The signed notes the two confirmed fields handed back.
-  const [proofs, setProofs] = useState({ email: null, phone: null })
+  const [proofs, setProofs] = useState({ phone: null })
 
   if (status === 'authenticated' && !submitting && !passkeyBusy) return <Navigate to={from} replace />
 
@@ -79,7 +79,6 @@ export default function AuthPage({ mode }) {
     if (!/^[A-Za-z0-9_]{3,20}$/.test(values.username.trim())) e.username = '3–20 letters, numbers or underscores.'
     if (!/^\S+@\S+\.\S+$/.test(values.email.trim())) e.email = 'Enter a valid email address.'
     if (values.phone.replace(/\D/g, '').length < 10) e.phone = 'Enter your 10-digit mobile number.'
-    if (!proofs.email) e.email = e.email ?? 'Press Verify and enter the code we send.'
     if (!proofs.phone) e.phone = e.phone ?? 'Press Verify and enter the code we send.'
     const failed = passwordChecks(values.password, values).find((c) => !c.ok)
     if (failed) e.password = `Password needs: ${failed.label.toLowerCase()}.`
@@ -101,7 +100,7 @@ export default function AuthPage({ mode }) {
         if (res.step === 'verify') setPending({ kind: 'login', ...res })
         else navigate(from, { replace: true })
       } else {
-        await signup({ ...values, emailProof: proofs.email, phoneProof: proofs.phone })
+        await signup({ ...values, phoneProof: proofs.phone })
         navigate(from, { replace: true })
       }
     } catch (err) {
@@ -293,8 +292,7 @@ export default function AuthPage({ mode }) {
                       maxLength={20}
                       required
                     />
-                    <VerifiedField
-                      channel="email"
+                    <TextField
                       name="email"
                       label="Email"
                       type="email"
@@ -302,14 +300,8 @@ export default function AuthPage({ mode }) {
                       autoComplete="email"
                       autoCapitalize="none"
                       spellCheck={false}
-                      hint="Press Verify and we'll send a one-time code."
                       value={values.email}
                       onChange={onChange}
-                      proof={proofs.email}
-                      onProof={(proof) => {
-                        setProofs((p) => ({ ...p, email: proof }))
-                        if (proof) setErrors((er) => ({ ...er, email: undefined }))
-                      }}
                       error={errors.email}
                       maxLength={254}
                       required
@@ -376,10 +368,9 @@ export default function AuthPage({ mode }) {
                   {isLogin ? 'Sign in' : 'Create account'}
                 </Button>
 
-                {!isLogin && !(proofs.email && proofs.phone) && (
+                {!isLogin && !proofs.phone && (
                   <p className="-mt-1 text-center text-xs text-haze">
-                    Confirm your {!proofs.email && !proofs.phone ? 'email and mobile number' : !proofs.email ? 'email' : 'mobile number'} to
-                    finish.
+                    Confirm your mobile number to finish.
                   </p>
                 )}
               </form>
